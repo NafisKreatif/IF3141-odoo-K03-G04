@@ -1,4 +1,16 @@
-from odoo import fields, models
+from odoo import Command, api, fields, models
+
+PERAN_KE_GRUP = {
+    "owner": "cloudlaundry.group_cloudlaundry_owner",
+    "area_manager": "cloudlaundry.group_cloudlaundry_area_manager",
+    "kepala_store": "cloudlaundry.group_cloudlaundry_kepala_store",
+    "hr": "cloudlaundry.group_cloudlaundry_hr",
+    "finance": "cloudlaundry.group_cloudlaundry_finance",
+    "admin": "cloudlaundry.group_cloudlaundry_admin",
+    "staf_operasional": "cloudlaundry.group_cloudlaundry_staf_operasional",
+    "kurir": "cloudlaundry.group_cloudlaundry_kurir",
+    "administrator_sistem": "cloudlaundry.group_cloudlaundry_admin_sistem",
+}
 
 
 class Cabang(models.Model):
@@ -115,11 +127,37 @@ class AkunPengguna(models.Model):
         ),
     ]
 
+    @api.model_create_multi
+    def create(self, vals_list):
+        users = super().create(vals_list)
+        dengan_peran = self.browse()
+        for user, vals in zip(users, vals_list):
+            if "x_peran" in vals:
+                dengan_peran |= user
+        dengan_peran.aturPeran()
+        return users
+
+    def write(self, vals):
+        res = super().write(vals)
+        if "x_peran" in vals:
+            self.aturPeran()
+        return res
+
     def buatAkun(self):
         pass
 
     def aturPeran(self):
-        pass
+        Groups = self.env["res.groups"]
+        semua_grup = Groups.browse()
+        for xmlid in PERAN_KE_GRUP.values():
+            semua_grup |= self.env.ref(xmlid)
+        for user in self:
+            xmlid = PERAN_KE_GRUP.get(user.x_peran)
+            target = self.env.ref(xmlid) if xmlid else Groups.browse()
+            perintah = [Command.unlink(g.id) for g in semua_grup - target]
+            if target:
+                perintah.append(Command.link(target.id))
+            user.write({"groups_id": perintah})
 
     def nonaktifkan(self):
         pass
