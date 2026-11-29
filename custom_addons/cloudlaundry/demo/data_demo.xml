@@ -225,48 +225,150 @@
             <field name="company_id" ref="base.main_company"/>
             <field name="x_id_cabang" ref="cabang_maranatha"/>
         </record>
+        <record id="karyawan_06" model="hr.employee">
+            <field name="name">Kusuma Wardhana</field>
+            <field name="company_id" ref="base.main_company"/>
+        </record>
+        <record id="karyawan_07" model="hr.employee">
+            <field name="name">Lestari Handayani</field>
+            <field name="company_id" ref="base.main_company"/>
+        </record>
+        <record id="karyawan_08" model="hr.employee">
+            <field name="name">Maya Anggraini</field>
+            <field name="company_id" ref="base.main_company"/>
+        </record>
+        <record id="karyawan_09" model="hr.employee">
+            <field name="name">Nanda Prasetyo</field>
+            <field name="company_id" ref="base.main_company"/>
+        </record>
+        <record id="karyawan_10" model="hr.employee">
+            <field name="name">Okta Fitriani</field>
+            <field name="company_id" ref="base.main_company"/>
+            <field name="x_id_cabang" ref="cabang_dipatiukur"/>
+        </record>
+        <record id="karyawan_11" model="hr.employee">
+            <field name="name">Putra Ramadhan</field>
+            <field name="company_id" ref="base.main_company"/>
+        </record>
 
-        <!-- Akun contoh nonaktif agar tidak membuat kredensial login bawaan -->
+        <!-- Akun demo aktif untuk sembilan peran. Password seragam: cloudlaundry123 -->
         <record id="akun_01" model="res.users">
             <field name="name">Fajar Nugraha</field>
             <field name="login">fajar.cloudlaundry@example.com</field>
             <field name="email">fajar.cloudlaundry@example.com</field>
-            <field name="active" eval="False"/>
+            <field name="active" eval="True"/>
+            <field name="password">cloudlaundry123</field>
             <field name="x_id_karyawan" ref="karyawan_01"/>
             <field name="x_peran">kepala_store</field>
+            <field name="groups_id" eval="[(6, 0, [ref('base.group_user'), ref('cloudlaundry.group_cloudlaundry_kepala_store')])]"/>
         </record>
         <record id="akun_02" model="res.users">
             <field name="name">Gita Permata</field>
             <field name="login">gita.cloudlaundry@example.com</field>
             <field name="email">gita.cloudlaundry@example.com</field>
-            <field name="active" eval="False"/>
+            <field name="active" eval="True"/>
+            <field name="password">cloudlaundry123</field>
             <field name="x_id_karyawan" ref="karyawan_02"/>
             <field name="x_peran">staf_operasional</field>
+            <field name="groups_id" eval="[(6, 0, [ref('base.group_user'), ref('cloudlaundry.group_cloudlaundry_staf_operasional')])]"/>
         </record>
         <record id="akun_03" model="res.users">
             <field name="name">Hadi Kurniawan</field>
             <field name="login">hadi.cloudlaundry@example.com</field>
             <field name="email">hadi.cloudlaundry@example.com</field>
-            <field name="active" eval="False"/>
+            <field name="active" eval="True"/>
+            <field name="password">cloudlaundry123</field>
             <field name="x_id_karyawan" ref="karyawan_03"/>
             <field name="x_peran">staf_operasional</field>
+            <field name="groups_id" eval="[(6, 0, [ref('base.group_user'), ref('cloudlaundry.group_cloudlaundry_staf_operasional')])]"/>
         </record>
         <record id="akun_04" model="res.users">
             <field name="name">Intan Sari</field>
             <field name="login">intan.cloudlaundry@example.com</field>
             <field name="email">intan.cloudlaundry@example.com</field>
-            <field name="active" eval="False"/>
+            <field name="active" eval="True"/>
+            <field name="password">cloudlaundry123</field>
             <field name="x_id_karyawan" ref="karyawan_04"/>
             <field name="x_peran">kurir</field>
+            <field name="groups_id" eval="[(6, 0, [ref('base.group_user'), ref('cloudlaundry.group_cloudlaundry_kurir')])]"/>
         </record>
         <record id="akun_05" model="res.users">
             <field name="name">Joko Santoso</field>
             <field name="login">joko.cloudlaundry@example.com</field>
             <field name="email">joko.cloudlaundry@example.com</field>
-            <field name="active" eval="False"/>
+            <field name="active" eval="True"/>
+            <field name="password">cloudlaundry123</field>
             <field name="x_id_karyawan" ref="karyawan_05"/>
             <field name="x_peran">kurir</field>
+            <field name="groups_id" eval="[(6, 0, [ref('base.group_user'), ref('cloudlaundry.group_cloudlaundry_kurir')])]"/>
         </record>
+        <record id="akun_06" model="res.users">
+            <field name="name">Kusuma Wardhana</field>
+            <field name="login">kusuma.cloudlaundry@example.com</field>
+            <field name="email">kusuma.cloudlaundry@example.com</field>
+            <field name="password">cloudlaundry123</field>
+            <field name="x_id_karyawan" ref="karyawan_06"/>
+            <field name="x_peran">owner</field>
+            <field name="groups_id" eval="[(6, 0, [ref('base.group_user'), ref('cloudlaundry.group_cloudlaundry_owner')])]"/>
+        </record>
+        <record id="akun_07" model="res.users">
+            <field name="name">Lestari Handayani</field>
+            <field name="login">lestari.cloudlaundry@example.com</field>
+            <field name="email">lestari.cloudlaundry@example.com</field>
+            <field name="password">cloudlaundry123</field>
+            <field name="x_id_karyawan" ref="karyawan_07"/>
+            <field name="x_peran">area_manager</field>
+            <field name="groups_id" eval="[(6, 0, [ref('base.group_user'), ref('cloudlaundry.group_cloudlaundry_area_manager')])]"/>
+        </record>
+        <record id="akun_08" model="res.users">
+            <field name="name">Maya Anggraini</field>
+            <field name="login">maya.cloudlaundry@example.com</field>
+            <field name="email">maya.cloudlaundry@example.com</field>
+            <field name="password">cloudlaundry123</field>
+            <field name="x_id_karyawan" ref="karyawan_08"/>
+            <field name="x_peran">hr</field>
+            <field name="groups_id" eval="[(6, 0, [ref('base.group_user'), ref('cloudlaundry.group_cloudlaundry_hr')])]"/>
+        </record>
+        <record id="akun_09" model="res.users">
+            <field name="name">Nanda Prasetyo</field>
+            <field name="login">nanda.cloudlaundry@example.com</field>
+            <field name="email">nanda.cloudlaundry@example.com</field>
+            <field name="password">cloudlaundry123</field>
+            <field name="x_id_karyawan" ref="karyawan_09"/>
+            <field name="x_peran">finance</field>
+            <field name="groups_id" eval="[(6, 0, [ref('base.group_user'), ref('cloudlaundry.group_cloudlaundry_finance')])]"/>
+        </record>
+        <record id="akun_10" model="res.users">
+            <field name="name">Okta Fitriani</field>
+            <field name="login">okta.cloudlaundry@example.com</field>
+            <field name="email">okta.cloudlaundry@example.com</field>
+            <field name="password">cloudlaundry123</field>
+            <field name="x_id_karyawan" ref="karyawan_10"/>
+            <field name="x_peran">admin</field>
+            <field name="groups_id" eval="[(6, 0, [ref('base.group_user'), ref('cloudlaundry.group_cloudlaundry_admin')])]"/>
+        </record>
+        <record id="akun_11" model="res.users">
+            <field name="name">Putra Ramadhan</field>
+            <field name="login">putra.cloudlaundry@example.com</field>
+            <field name="email">putra.cloudlaundry@example.com</field>
+            <field name="password">cloudlaundry123</field>
+            <field name="x_id_karyawan" ref="karyawan_11"/>
+            <field name="x_peran">administrator_sistem</field>
+            <field name="groups_id" eval="[(6, 0, [ref('base.group_user'), ref('cloudlaundry.group_cloudlaundry_admin_sistem')])]"/>
+        </record>
+
+        <!-- Tautkan karyawan ke akun (setelah akun dibuat). Dipakai record rule kehadiran: employee_id.user_id -->
+        <record id="karyawan_01" model="hr.employee"><field name="user_id" ref="akun_01"/></record>
+        <record id="karyawan_02" model="hr.employee"><field name="user_id" ref="akun_02"/></record>
+        <record id="karyawan_03" model="hr.employee"><field name="user_id" ref="akun_03"/></record>
+        <record id="karyawan_04" model="hr.employee"><field name="user_id" ref="akun_04"/></record>
+        <record id="karyawan_05" model="hr.employee"><field name="user_id" ref="akun_05"/></record>
+        <record id="karyawan_06" model="hr.employee"><field name="user_id" ref="akun_06"/></record>
+        <record id="karyawan_07" model="hr.employee"><field name="user_id" ref="akun_07"/></record>
+        <record id="karyawan_08" model="hr.employee"><field name="user_id" ref="akun_08"/></record>
+        <record id="karyawan_09" model="hr.employee"><field name="user_id" ref="akun_09"/></record>
+        <record id="karyawan_10" model="hr.employee"><field name="user_id" ref="akun_10"/></record>
+        <record id="karyawan_11" model="hr.employee"><field name="user_id" ref="akun_11"/></record>
 
         <!-- Supplier -->
         <record id="supplier_01" model="res.partner">
