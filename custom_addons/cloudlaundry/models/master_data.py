@@ -1,4 +1,11 @@
+from datetime import datetime, time, timedelta
+
+import pytz
+
 from odoo import Command, api, fields, models
+
+# Semua cabang ada di Bandung. Dipakai jika akun belum mengatur zona waktu.
+ZONA_WAKTU_DEFAULT = "Asia/Jakarta"
 
 PERAN_KE_GRUP = {
     "owner": "cloudlaundry.group_cloudlaundry_owner",
@@ -11,6 +18,24 @@ PERAN_KE_GRUP = {
     "kurir": "cloudlaundry.group_cloudlaundry_kurir",
     "administrator_sistem": "cloudlaundry.group_cloudlaundry_admin_sistem",
 }
+
+
+def zona_waktu(env):
+    return pytz.timezone(env.user.tz or ZONA_WAKTU_DEFAULT)
+
+
+def rentang_hari_utc(env, tanggal=None):
+    # Odoo menyimpan Datetime dalam UTC tanpa tzinfo. Satu tanggal lokal (WIB)
+    # diubah menjadi rentang [awal, akhir) dalam UTC agar bisa dipakai di domain.
+    zona = zona_waktu(env)
+    tanggal = tanggal or datetime.now(zona).date()
+    awal = zona.localize(datetime.combine(tanggal, time.min))
+    awal_utc = awal.astimezone(pytz.utc).replace(tzinfo=None)
+    return awal_utc, awal_utc + timedelta(days=1)
+
+
+def waktu_lokal(env, waktu):
+    return pytz.utc.localize(waktu).astimezone(zona_waktu(env))
 
 
 class Cabang(models.Model):
@@ -90,8 +115,15 @@ class Karyawan(models.Model):
     def ubahKaryawan(self):
         pass
 
-    def daftarHadirHariIni(self):
-        pass
+    def daftarHadirHariIni(self, tanggal=None, cabang=None):
+        # Karyawan yang check-in pada tanggal (default hari ini) dan, bila
+        # diberikan, di cabang tersebut. Dipakai sebagai pilihan PIC (FR-11).
+        awal, akhir = rentang_hari_utc(self.env, tanggal)
+        domain = [("check_in", ">=", awal), ("check_in", "<", akhir)]
+        if cabang:
+            domain.append(("x_id_cabang", "=", cabang.id))
+        kehadiran = self.env["hr.attendance"].sudo().search(domain)
+        return self.browse(kehadiran.employee_id.ids)
 
 
 class AkunPengguna(models.Model):

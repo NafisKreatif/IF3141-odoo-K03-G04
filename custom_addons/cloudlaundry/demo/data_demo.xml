@@ -250,6 +250,17 @@
             <field name="name">Putra Ramadhan</field>
             <field name="company_id" ref="base.main_company"/>
         </record>
+        <!-- Staf tambahan cabang pilot, tanpa akun. Dipakai sebagai PIC penugasan. -->
+        <record id="karyawan_12" model="hr.employee">
+            <field name="name">Rudi Hartono</field>
+            <field name="company_id" ref="base.main_company"/>
+            <field name="x_id_cabang" ref="cabang_dipatiukur"/>
+        </record>
+        <record id="karyawan_13" model="hr.employee">
+            <field name="name">Sinta Wulandari</field>
+            <field name="company_id" ref="base.main_company"/>
+            <field name="x_id_cabang" ref="cabang_dipatiukur"/>
+        </record>
 
         <!-- Akun demo aktif untuk sembilan peran. Password seragam: cloudlaundry123 -->
         <record id="akun_01" model="res.users">
@@ -536,6 +547,17 @@
             <field name="x_id_cabang" ref="cabang_maranatha"/>
             <field name="check_in">2026-11-13 08:20:00</field>
             <field name="check_out">2026-11-13 17:20:00</field>
+        </record>
+        <!-- Kehadiran hari ini (tanggal saat modul dipasang/di-upgrade), belum
+             check-out. Hanya untuk karyawan tanpa akun agar tidak bentrok dengan
+             check-in sungguhan. Jam dalam UTC: 00:55 = 07:55 WIB, 01:20 = 08:20 WIB. -->
+        <record id="kehadiran_hari_ini_01" model="hr.attendance">
+            <field name="employee_id" ref="karyawan_12"/>
+            <field name="check_in" eval="time.strftime('%Y-%m-%d 00:55:00')"/>
+        </record>
+        <record id="kehadiran_hari_ini_02" model="hr.attendance">
+            <field name="employee_id" ref="karyawan_13"/>
+            <field name="check_in" eval="time.strftime('%Y-%m-%d 01:20:00')"/>
         </record>
 
         <!-- Proyek operasional dan tugas -->

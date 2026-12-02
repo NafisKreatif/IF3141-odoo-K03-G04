@@ -5,12 +5,18 @@
         <field name="name">cloudlaundry.attendance.tree</field>
         <field name="model">hr.attendance</field>
         <field name="arch" type="xml">
-            <tree string="Kehadiran Karyawan">
+            <tree string="Kehadiran Karyawan" decoration-warning="not check_out">
+                <header>
+                    <button name="checkIn" type="object" string="Check In"
+                            class="btn-primary" display="always"/>
+                    <button name="checkOut" type="object" string="Check Out"
+                            class="btn-secondary" display="always"/>
+                </header>
                 <field name="employee_id"/>
                 <field name="x_id_cabang"/>
                 <field name="check_in"/>
                 <field name="check_out"/>
-                <field name="worked_hours"/>
+                <field name="worked_hours" widget="float_time"/>
             </tree>
         </field>
     </record>
@@ -26,10 +32,35 @@
                         <field name="x_id_cabang"/>
                         <field name="check_in"/>
                         <field name="check_out"/>
-                        <field name="worked_hours" readonly="1"/>
+                        <field name="worked_hours" widget="float_time" readonly="1"/>
                     </group>
                 </sheet>
             </form>
+        </field>
+    </record>
+
+    <record id="view_cloudlaundry_attendance_checkin_search" model="ir.ui.view">
+        <field name="name">cloudlaundry.attendance.checkin.search</field>
+        <field name="model">hr.attendance</field>
+        <field name="arch" type="xml">
+            <search string="Cari Kehadiran">
+                <field name="employee_id"/>
+                <field name="x_id_cabang"/>
+                <filter name="filter_kehadiran_saya" string="Kehadiran Saya"
+                        domain="[('employee_id.user_id', '=', uid)]"/>
+                <filter name="filter_belum_check_out" string="Belum Check Out"
+                        domain="[('check_out', '=', False)]"/>
+                <separator/>
+                <filter name="filter_hari_ini" string="Hari Ini"
+                        domain="[('check_in', '&gt;=', datetime.datetime.combine(context_today(), datetime.time(0, 0, 0)).to_utc().strftime('%Y-%m-%d %H:%M:%S'))]"/>
+                <filter name="filter_tanggal_check_in" string="Tanggal Check In" date="check_in"/>
+                <group expand="0" string="Kelompokkan">
+                    <filter name="group_kehadiran_cabang" string="Cabang"
+                            context="{'group_by': 'x_id_cabang'}"/>
+                    <filter name="group_kehadiran_karyawan" string="Karyawan"
+                            context="{'group_by': 'employee_id'}"/>
+                </group>
+            </search>
         </field>
     </record>
 
@@ -38,6 +69,11 @@
         <field name="res_model">hr.attendance</field>
         <field name="view_mode">tree,form</field>
         <field name="view_id" ref="view_cloudlaundry_attendance_tree"/>
+        <field name="search_view_id" ref="view_cloudlaundry_attendance_checkin_search"/>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">Belum ada catatan kehadiran</p>
+            <p>Tekan <b>Check In</b> saat mulai bekerja dan <b>Check Out</b> saat pulang.</p>
+        </field>
     </record>
 
 </odoo>

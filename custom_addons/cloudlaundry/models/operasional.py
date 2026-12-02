@@ -1,4 +1,7 @@
-from odoo import fields, models
+from odoo import _, api, fields, models
+from odoo.exceptions import UserError
+
+from .master_data import waktu_lokal
 
 
 class Tugas(models.Model):
@@ -50,13 +53,100 @@ class Tugas(models.Model):
 class Kehadiran(models.Model):
     _inherit = "hr.attendance"
 
-    x_id_cabang = fields.Many2one("stock.warehouse", string="Cabang")
+    # Default-nya cabang tempat karyawan bertugas, tetapi tetap bisa diubah
+    # jika karyawan hari itu ditempatkan di cabang lain.
+    x_id_cabang = fields.Many2one(
+        "stock.warehouse",
+        string="Cabang",
+        compute="_compute_x_id_cabang",
+        store=True,
+        readonly=False,
+        precompute=True,
+    )
 
+    @api.depends("employee_id")
+    def _compute_x_id_cabang(self):
+        for kehadiran in self:
+            kehadiran.x_id_cabang = kehadiran.employee_id.x_id_cabang
+
+    def _karyawan_pengguna(self):
+        karyawan = self.env["hr.employee"].search(
+            [("user_id", "=", self.env.uid)], limit=1
+        )
+        if not karyawan:
+            raise UserError(
+                _(
+                    "Akun Anda belum ditautkan ke data karyawan. "
+                    "Hubungi Administrator Sistem."
+                )
+            )
+        return karyawan
+
+    def _kehadiran_terbuka(self, karyawan):
+        return self.sudo().search(
+            [("employee_id", "=", karyawan.id), ("check_out", "=", False)], limit=1
+        )
+
+    def _notifikasi(self, judul, pesan):
+        return {
+            "type": "ir.actions.client",
+            "tag": "display_notification",
+            "params": {
+                "title": judul,
+                "message": pesan,
+                "type": "success",
+                "next": {"type": "ir.actions.client", "tag": "soft_reload"},
+            },
+        }
+
+    # checkIn dan checkOut selalu untuk karyawan milik akun yang login, jadi
+    # aman memakai sudo() walaupun peran tersebut hanya punya hak baca.
+    @api.model
     def checkIn(self):
-        pass
+        karyawan = self._karyawan_pengguna()
+        terbuka = self._kehadiran_terbuka(karyawan)
+        if terbuka:
+            raise UserError(
+                _(
+                    "Check-in ganda ditolak: %(nama)s sudah check-in pada %(waktu)s "
+                    "dan belum check-out.",
+                    nama=karyawan.name,
+                    waktu=waktu_lokal(self.env, terbuka.check_in).strftime(
+                        "%d/%m/%Y %H:%M"
+                    ),
+                )
+            )
+        kehadiran = self.sudo().create(
+            {"employee_id": karyawan.id, "check_in": fields.Datetime.now()}
+        )
+        return self._notifikasi(
+            _("Check-in berhasil"),
+            _(
+                "%(nama)s tercatat hadir di %(cabang)s pukul %(jam)s.",
+                nama=karyawan.name,
+                cabang=kehadiran.x_id_cabang.name or _("cabang belum diatur"),
+                jam=waktu_lokal(self.env, kehadiran.check_in).strftime("%H:%M"),
+            ),
+        )
 
+    @api.model
     def checkOut(self):
-        pass
+        karyawan = self._karyawan_pengguna()
+        terbuka = self._kehadiran_terbuka(karyawan)
+        if not terbuka:
+            raise UserError(
+                _("%(nama)s belum check-in, jadi belum bisa check-out.", nama=karyawan.name)
+            )
+        terbuka.write({"check_out": fields.Datetime.now()})
+        return self._notifikasi(
+            _("Check-out berhasil"),
+            _(
+                "%(nama)s check-out pukul %(jam)s. Jam kerja: %(durasi).2f jam.",
+                nama=karyawan.name,
+                jam=waktu_lokal(self.env, terbuka.check_out).strftime("%H:%M"),
+                durasi=terbuka.worked_hours,
+            ),
+        )
 
     def rekapPeriode(self):
         pass
