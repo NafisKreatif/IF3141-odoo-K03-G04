@@ -24,11 +24,15 @@ def zona_waktu(env):
     return pytz.timezone(env.user.tz or ZONA_WAKTU_DEFAULT)
 
 
+def hari_ini_lokal(env):
+    return datetime.now(zona_waktu(env)).date()
+
+
 def rentang_hari_utc(env, tanggal=None):
     # Odoo menyimpan Datetime dalam UTC tanpa tzinfo. Satu tanggal lokal (WIB)
     # diubah menjadi rentang [awal, akhir) dalam UTC agar bisa dipakai di domain.
     zona = zona_waktu(env)
-    tanggal = tanggal or datetime.now(zona).date()
+    tanggal = tanggal or hari_ini_lokal(env)
     awal = zona.localize(datetime.combine(tanggal, time.min))
     awal_utc = awal.astimezone(pytz.utc).replace(tzinfo=None)
     return awal_utc, awal_utc + timedelta(days=1)

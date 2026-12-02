@@ -630,6 +630,49 @@
             <field name="x_jadwal_mulai">2026-11-13 14:00:00</field>
             <field name="x_jadwal_selesai">2026-11-13 16:00:00</field>
         </record>
+        <!-- Papan hari ini di cabang pilot. PIC harus staf yang check-in hari ini
+             (Rudi dan Sinta). tugas_06 dan tugas_07 sengaja dibuat untuk pesanan
+             dan tahap yang sama dengan PIC berbeda (contoh Dobel). tugas_06
+             dijadwalkan selesai 10:00 WIB (contoh Tertunda setelah jam itu). -->
+        <record id="tugas_06" model="project.task">
+            <field name="name">Setrika pesanan CL003</field>
+            <field name="project_id" ref="project_operasional"/>
+            <field name="x_jenis_cloudlaundry">operasional</field>
+            <field name="x_id_cabang" ref="cabang_dipatiukur"/>
+            <field name="x_id_pic" ref="karyawan_12"/>
+            <field name="x_id_pesanan" ref="pesanan_03"/>
+            <field name="x_tanggal" eval="time.strftime('%Y-%m-%d')"/>
+            <field name="x_tahap">setrika</field>
+            <field name="x_status">dikerjakan</field>
+            <field name="x_jadwal_mulai" eval="time.strftime('%Y-%m-%d 02:00:00')"/>
+            <field name="x_jadwal_selesai" eval="time.strftime('%Y-%m-%d 03:00:00')"/>
+        </record>
+        <record id="tugas_07" model="project.task">
+            <field name="name">Setrika pesanan CL003 (bagian 2)</field>
+            <field name="project_id" ref="project_operasional"/>
+            <field name="x_jenis_cloudlaundry">operasional</field>
+            <field name="x_id_cabang" ref="cabang_dipatiukur"/>
+            <field name="x_id_pic" ref="karyawan_13"/>
+            <field name="x_id_pesanan" ref="pesanan_03"/>
+            <field name="x_tanggal" eval="time.strftime('%Y-%m-%d')"/>
+            <field name="x_tahap">setrika</field>
+            <field name="x_status">belum_mulai</field>
+            <field name="x_jadwal_mulai" eval="time.strftime('%Y-%m-%d 03:00:00')"/>
+            <field name="x_jadwal_selesai" eval="time.strftime('%Y-%m-%d 04:00:00')"/>
+        </record>
+        <record id="tugas_08" model="project.task">
+            <field name="name">Kemas pesanan CL003</field>
+            <field name="project_id" ref="project_operasional"/>
+            <field name="x_jenis_cloudlaundry">operasional</field>
+            <field name="x_id_cabang" ref="cabang_dipatiukur"/>
+            <field name="x_id_pic" ref="karyawan_13"/>
+            <field name="x_id_pesanan" ref="pesanan_03"/>
+            <field name="x_tanggal" eval="time.strftime('%Y-%m-%d')"/>
+            <field name="x_tahap">kemas</field>
+            <field name="x_status">belum_mulai</field>
+            <field name="x_jadwal_mulai" eval="time.strftime('%Y-%m-%d 07:00:00')"/>
+            <field name="x_jadwal_selesai" eval="time.strftime('%Y-%m-%d 08:00:00')"/>
+        </record>
 
         <!-- Kasus komplain -->
         <record id="komplain_01" model="project.task">
