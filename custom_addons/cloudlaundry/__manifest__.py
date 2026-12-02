@@ -26,6 +26,7 @@
         "views/reports_users.xml",
         "views/master_data_import.xml",
         "views/menus.xml",
+        "data/currency_rupiah.xml",
         "demo/data_demo.xml",
     ],
     "application": True,
