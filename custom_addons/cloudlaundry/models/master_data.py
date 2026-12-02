@@ -47,6 +47,8 @@ class Cabang(models.Model):
 
     x_alamat = fields.Char(string="Alamat")
     x_ukuran = fields.Char(string="Ukuran")
+    # Acuan keterlambatan rekap kehadiran (FR-19), dalam jam lokal WIB.
+    x_jam_masuk = fields.Float(string="Jam Masuk", default=8.0)
 
     def tambahCabang(self):
         pass

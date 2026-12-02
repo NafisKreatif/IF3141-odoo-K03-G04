@@ -1,7 +1,10 @@
-from odoo import _, api, fields, models
+import csv
+import io
+
+from odoo import _, api, fields, models, tools
 from odoo.exceptions import UserError, ValidationError
 
-from .master_data import hari_ini_lokal, waktu_lokal
+from .master_data import ZONA_WAKTU_DEFAULT, hari_ini_lokal, waktu_lokal
 
 # Urutan status tugas yang sah: belum_mulai -> dikerjakan -> selesai.
 TRANSISI_STATUS_TUGAS = {
@@ -356,11 +359,176 @@ class Kehadiran(models.Model):
             ),
         )
 
-    def rekapPeriode(self):
-        pass
+    @api.model
+    def rekapPeriode(self, tanggal_awal, tanggal_akhir, cabang=None):
+        # Ringkasan per karyawan dari rekap harian (FR-19).
+        self.env.flush_all()
+        domain = [("x_tanggal", ">=", tanggal_awal), ("x_tanggal", "<=", tanggal_akhir)]
+        if cabang:
+            domain.append(("x_id_cabang", "=", cabang.id))
+        grup = self.env["cloudlaundry.rekap_kehadiran"]._read_group(
+            domain,
+            groupby=["x_id_karyawan"],
+            aggregates=[
+                "x_hari_hadir:sum",
+                "x_jam_kerja:sum",
+                "x_jumlah_terlambat:sum",
+                "x_menit_terlambat:sum",
+            ],
+            order="x_id_karyawan",
+        )
+        return [
+            {
+                "karyawan": karyawan,
+                "hari_hadir": hari_hadir,
+                "jam_kerja": jam_kerja,
+                "jumlah_terlambat": jumlah_terlambat,
+                "menit_terlambat": menit_terlambat,
+            }
+            for karyawan, hari_hadir, jam_kerja, jumlah_terlambat, menit_terlambat in grup
+        ]
 
-    def eksporRekap(self):
-        pass
+    @api.model
+    def eksporRekap(self, tanggal_awal, tanggal_akhir, cabang=None):
+        # Buat file CSV dari rekapPeriode lalu kembalikan aksi unduh.
+        berkas = io.StringIO()
+        penulis = csv.writer(berkas)
+        penulis.writerow(
+            [
+                "Karyawan",
+                "Cabang",
+                "Hari Hadir",
+                "Jam Kerja",
+                "Jumlah Terlambat",
+                "Total Menit Terlambat",
+            ]
+        )
+        for baris in self.rekapPeriode(tanggal_awal, tanggal_akhir, cabang):
+            karyawan = baris["karyawan"]
+            penulis.writerow(
+                [
+                    karyawan.name,
+                    karyawan.x_id_cabang.name or "",
+                    baris["hari_hadir"],
+                    f"{baris['jam_kerja']:.2f}",
+                    baris["jumlah_terlambat"],
+                    baris["menit_terlambat"],
+                ]
+            )
+        nama_berkas = "rekap_kehadiran_%s_%s%s.csv" % (
+            tanggal_awal,
+            tanggal_akhir,
+            f"_{cabang.code}" if cabang else "",
+        )
+        # utf-8-sig menambahkan BOM agar Excel membaca huruf dengan benar.
+        lampiran = self.env["ir.attachment"].create(
+            {
+                "name": nama_berkas,
+                "raw": berkas.getvalue().encode("utf-8-sig"),
+                "mimetype": "text/csv",
+            }
+        )
+        return {
+            "type": "ir.actions.act_url",
+            "url": f"/web/content/{lampiran.id}?download=true",
+            "target": "self",
+        }
+
+
+class RekapKehadiran(models.Model):
+    # Laporan baca-saja berbasis SQL view: satu baris per karyawan per hari.
+    # Check-in berulang di hari yang sama digabung; keterlambatan dihitung dari
+    # check-in pertama dibandingkan jam masuk cabang.
+    _name = "cloudlaundry.rekap_kehadiran"
+    _description = "Rekap Kehadiran Harian"
+    _auto = False
+    _order = "x_tanggal desc, x_id_karyawan"
+
+    x_id_karyawan = fields.Many2one("hr.employee", string="Karyawan", readonly=True)
+    x_id_cabang = fields.Many2one("stock.warehouse", string="Cabang", readonly=True)
+    x_tanggal = fields.Date(string="Tanggal", readonly=True)
+    x_check_in_pertama = fields.Datetime(string="Check In Pertama", readonly=True)
+    x_check_out_terakhir = fields.Datetime(string="Check Out Terakhir", readonly=True)
+    x_hari_hadir = fields.Integer(string="Hari Hadir", readonly=True)
+    x_jam_kerja = fields.Float(string="Jam Kerja", readonly=True)
+    x_terlambat = fields.Boolean(string="Terlambat", readonly=True)
+    x_jumlah_terlambat = fields.Integer(string="Jumlah Terlambat", readonly=True)
+    x_menit_terlambat = fields.Integer(string="Menit Terlambat", readonly=True)
+
+    def init(self):
+        tools.drop_view_if_exists(self.env.cr, self._table)
+        self.env.cr.execute(
+            f"""
+            CREATE OR REPLACE VIEW {self._table} AS (
+                WITH harian AS (
+                    SELECT
+                        MIN(a.id) AS id,
+                        a.employee_id,
+                        (a.check_in AT TIME ZONE 'UTC' AT TIME ZONE %(zona)s)::date AS tanggal,
+                        (ARRAY_AGG(a.x_id_cabang ORDER BY a.check_in))[1] AS cabang_id,
+                        MIN(a.check_in) AS check_in_pertama,
+                        MAX(a.check_out) AS check_out_terakhir,
+                        SUM(COALESCE(a.worked_hours, 0)) AS jam_kerja
+                    FROM hr_attendance a
+                    GROUP BY a.employee_id, tanggal
+                )
+                SELECT
+                    h.id,
+                    h.employee_id AS x_id_karyawan,
+                    h.cabang_id AS x_id_cabang,
+                    h.tanggal AS x_tanggal,
+                    h.check_in_pertama AS x_check_in_pertama,
+                    h.check_out_terakhir AS x_check_out_terakhir,
+                    1 AS x_hari_hadir,
+                    h.jam_kerja AS x_jam_kerja,
+                    telat.menit > 0 AS x_terlambat,
+                    CASE WHEN telat.menit > 0 THEN 1 ELSE 0 END AS x_jumlah_terlambat,
+                    telat.menit AS x_menit_terlambat
+                FROM harian h
+                LEFT JOIN stock_warehouse w ON w.id = h.cabang_id
+                CROSS JOIN LATERAL (
+                    SELECT GREATEST(0, FLOOR(EXTRACT(EPOCH FROM (
+                        (h.check_in_pertama AT TIME ZONE 'UTC' AT TIME ZONE %(zona)s)
+                        - (h.tanggal + make_interval(
+                            mins => ROUND(COALESCE(w.x_jam_masuk, 8.0) * 60)::int))
+                    )) / 60))::int AS menit
+                ) telat
+            )
+            """,
+            {"zona": ZONA_WAKTU_DEFAULT},
+        )
+
+
+class EksporRekapKehadiran(models.TransientModel):
+    # Wizard HR: pilih periode dan cabang, lalu unduh CSV rekap.
+    _name = "cloudlaundry.ekspor_rekap_kehadiran"
+    _description = "Ekspor Rekap Kehadiran"
+
+    x_tanggal_awal = fields.Date(
+        string="Dari Tanggal",
+        required=True,
+        default=lambda self: hari_ini_lokal(self.env).replace(day=1),
+    )
+    x_tanggal_akhir = fields.Date(
+        string="Sampai Tanggal",
+        required=True,
+        default=lambda self: hari_ini_lokal(self.env),
+    )
+    x_id_cabang = fields.Many2one("stock.warehouse", string="Cabang")
+
+    @api.constrains("x_tanggal_awal", "x_tanggal_akhir")
+    def _check_periode(self):
+        for wizard in self:
+            if wizard.x_tanggal_akhir < wizard.x_tanggal_awal:
+                raise ValidationError(
+                    _("Tanggal akhir tidak boleh lebih awal dari tanggal awal.")
+                )
+
+    def eksporCsv(self):
+        self.ensure_one()
+        return self.env["hr.attendance"].eksporRekap(
+            self.x_tanggal_awal, self.x_tanggal_akhir, self.x_id_cabang
+        )
 
 
 class KasusKomplain(models.Model):

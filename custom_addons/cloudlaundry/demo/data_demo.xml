@@ -521,32 +521,107 @@
         <record id="kehadiran_01" model="hr.attendance">
             <field name="employee_id" ref="karyawan_01"/>
             <field name="x_id_cabang" ref="cabang_ciumbuleuit"/>
-            <field name="check_in">2026-11-13 08:00:00</field>
-            <field name="check_out">2026-11-13 17:00:00</field>
+            <field name="check_in">2026-11-13 01:00:00</field>
+            <field name="check_out">2026-11-13 10:00:00</field>
         </record>
         <record id="kehadiran_02" model="hr.attendance">
             <field name="employee_id" ref="karyawan_02"/>
             <field name="x_id_cabang" ref="cabang_cihampelas"/>
-            <field name="check_in">2026-11-13 08:05:00</field>
-            <field name="check_out">2026-11-13 17:05:00</field>
+            <field name="check_in">2026-11-13 01:05:00</field>
+            <field name="check_out">2026-11-13 10:05:00</field>
         </record>
         <record id="kehadiran_03" model="hr.attendance">
             <field name="employee_id" ref="karyawan_03"/>
             <field name="x_id_cabang" ref="cabang_dipatiukur"/>
-            <field name="check_in">2026-11-13 08:10:00</field>
-            <field name="check_out">2026-11-13 17:10:00</field>
+            <field name="check_in">2026-11-13 01:10:00</field>
+            <field name="check_out">2026-11-13 10:10:00</field>
         </record>
         <record id="kehadiran_04" model="hr.attendance">
             <field name="employee_id" ref="karyawan_04"/>
             <field name="x_id_cabang" ref="cabang_sariasih"/>
-            <field name="check_in">2026-11-13 08:15:00</field>
-            <field name="check_out">2026-11-13 17:15:00</field>
+            <field name="check_in">2026-11-13 01:15:00</field>
+            <field name="check_out">2026-11-13 10:15:00</field>
         </record>
         <record id="kehadiran_05" model="hr.attendance">
             <field name="employee_id" ref="karyawan_05"/>
             <field name="x_id_cabang" ref="cabang_maranatha"/>
-            <field name="check_in">2026-11-13 08:20:00</field>
-            <field name="check_out">2026-11-13 17:20:00</field>
+            <field name="check_in">2026-11-13 01:20:00</field>
+            <field name="check_out">2026-11-13 10:20:00</field>
+        </record>
+        <!-- Riwayat kehadiran cabang pilot 16-18 November untuk rekap (FR-19).
+             Jam dalam UTC; jam masuk cabang 08:00 WIB = 01:00 UTC. Terlambat:
+             Hadi 16/11 (25 menit), Rudi 17/11 (5 menit), Sinta 17/11 (40 menit). -->
+        <record id="kehadiran_1611_03" model="hr.attendance">
+            <field name="employee_id" ref="karyawan_03"/>
+            <field name="x_id_cabang" ref="cabang_dipatiukur"/>
+            <field name="check_in">2026-11-16 01:25:00</field>
+            <field name="check_out">2026-11-16 10:05:00</field>
+        </record>
+        <record id="kehadiran_1611_10" model="hr.attendance">
+            <field name="employee_id" ref="karyawan_10"/>
+            <field name="x_id_cabang" ref="cabang_dipatiukur"/>
+            <field name="check_in">2026-11-16 00:50:00</field>
+            <field name="check_out">2026-11-16 10:00:00</field>
+        </record>
+        <record id="kehadiran_1611_12" model="hr.attendance">
+            <field name="employee_id" ref="karyawan_12"/>
+            <field name="x_id_cabang" ref="cabang_dipatiukur"/>
+            <field name="check_in">2026-11-16 00:55:00</field>
+            <field name="check_out">2026-11-16 10:00:00</field>
+        </record>
+        <record id="kehadiran_1611_13" model="hr.attendance">
+            <field name="employee_id" ref="karyawan_13"/>
+            <field name="x_id_cabang" ref="cabang_dipatiukur"/>
+            <field name="check_in">2026-11-16 01:00:00</field>
+            <field name="check_out">2026-11-16 10:02:00</field>
+        </record>
+        <record id="kehadiran_1711_03" model="hr.attendance">
+            <field name="employee_id" ref="karyawan_03"/>
+            <field name="x_id_cabang" ref="cabang_dipatiukur"/>
+            <field name="check_in">2026-11-17 00:58:00</field>
+            <field name="check_out">2026-11-17 10:00:00</field>
+        </record>
+        <record id="kehadiran_1711_10" model="hr.attendance">
+            <field name="employee_id" ref="karyawan_10"/>
+            <field name="x_id_cabang" ref="cabang_dipatiukur"/>
+            <field name="check_in">2026-11-17 00:52:00</field>
+            <field name="check_out">2026-11-17 10:01:00</field>
+        </record>
+        <record id="kehadiran_1711_12" model="hr.attendance">
+            <field name="employee_id" ref="karyawan_12"/>
+            <field name="x_id_cabang" ref="cabang_dipatiukur"/>
+            <field name="check_in">2026-11-17 01:05:00</field>
+            <field name="check_out">2026-11-17 10:10:00</field>
+        </record>
+        <record id="kehadiran_1711_13" model="hr.attendance">
+            <field name="employee_id" ref="karyawan_13"/>
+            <field name="x_id_cabang" ref="cabang_dipatiukur"/>
+            <field name="check_in">2026-11-17 01:40:00</field>
+            <field name="check_out">2026-11-17 10:30:00</field>
+        </record>
+        <record id="kehadiran_1811_03" model="hr.attendance">
+            <field name="employee_id" ref="karyawan_03"/>
+            <field name="x_id_cabang" ref="cabang_dipatiukur"/>
+            <field name="check_in">2026-11-18 00:57:00</field>
+            <field name="check_out">2026-11-18 10:00:00</field>
+        </record>
+        <record id="kehadiran_1811_10" model="hr.attendance">
+            <field name="employee_id" ref="karyawan_10"/>
+            <field name="x_id_cabang" ref="cabang_dipatiukur"/>
+            <field name="check_in">2026-11-18 00:50:00</field>
+            <field name="check_out">2026-11-18 09:58:00</field>
+        </record>
+        <record id="kehadiran_1811_12" model="hr.attendance">
+            <field name="employee_id" ref="karyawan_12"/>
+            <field name="x_id_cabang" ref="cabang_dipatiukur"/>
+            <field name="check_in">2026-11-18 00:59:00</field>
+            <field name="check_out">2026-11-18 10:00:00</field>
+        </record>
+        <record id="kehadiran_1811_13" model="hr.attendance">
+            <field name="employee_id" ref="karyawan_13"/>
+            <field name="x_id_cabang" ref="cabang_dipatiukur"/>
+            <field name="check_in">2026-11-18 00:56:00</field>
+            <field name="check_out">2026-11-18 10:00:00</field>
         </record>
         <!-- Kehadiran hari ini (tanggal saat modul dipasang/di-upgrade), belum
              check-out. Hanya untuk karyawan tanpa akun agar tidak bentrok dengan

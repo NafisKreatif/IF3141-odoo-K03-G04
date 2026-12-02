@@ -56,6 +56,10 @@
               parent="menu_cloudlaundry_root" action="action_cloudlaundry_attendance_report"
               sequence="120" groups="cloudlaundry.group_cloudlaundry_hr"/>
 
+    <menuitem id="menu_cloudlaundry_ekspor_rekap" name="Ekspor Rekap Kehadiran"
+              parent="menu_cloudlaundry_root" action="action_cloudlaundry_ekspor_rekap"
+              sequence="125" groups="cloudlaundry.group_cloudlaundry_hr"/>
+
     <menuitem id="menu_cloudlaundry_dashboard" name="Dasbor KPI dan Laporan"
               parent="menu_cloudlaundry_root" action="action_cloudlaundry_dashboard"
               sequence="130" groups="cloudlaundry.group_cloudlaundry_owner,cloudlaundry.group_cloudlaundry_area_manager,cloudlaundry.group_cloudlaundry_kepala_store,cloudlaundry.group_cloudlaundry_finance"/>

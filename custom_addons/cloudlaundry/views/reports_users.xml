@@ -1,34 +1,69 @@
 <?xml version="1.0" encoding="utf-8"?>
 <odoo>
     <!-- Rekap kehadiran, dasbor penjualan, dan akun pengguna. -->
-    <record id="view_cloudlaundry_attendance_pivot" model="ir.ui.view">
-        <field name="name">cloudlaundry.attendance.pivot</field>
-        <field name="model">hr.attendance</field>
+    <record id="view_cloudlaundry_rekap_kehadiran_pivot" model="ir.ui.view">
+        <field name="name">cloudlaundry.rekap.kehadiran.pivot</field>
+        <field name="model">cloudlaundry.rekap_kehadiran</field>
         <field name="arch" type="xml">
             <pivot string="Rekap Kehadiran">
-                <field name="employee_id" type="row"/>
-                <field name="x_id_cabang" type="col"/>
-                <field name="worked_hours" type="measure"/>
+                <field name="x_id_karyawan" type="row"/>
+                <field name="x_hari_hadir" type="measure"/>
+                <field name="x_jam_kerja" type="measure" widget="float_time"/>
+                <field name="x_jumlah_terlambat" type="measure"/>
+                <field name="x_menit_terlambat" type="measure"/>
             </pivot>
         </field>
     </record>
 
-    <record id="view_cloudlaundry_attendance_search" model="ir.ui.view">
-        <field name="name">cloudlaundry.attendance.search</field>
-        <field name="model">hr.attendance</field>
+    <record id="view_cloudlaundry_rekap_kehadiran_tree" model="ir.ui.view">
+        <field name="name">cloudlaundry.rekap.kehadiran.tree</field>
+        <field name="model">cloudlaundry.rekap_kehadiran</field>
         <field name="arch" type="xml">
-            <search string="Cari Kehadiran">
-                <field name="employee_id"/>
+            <tree string="Rekap Kehadiran Harian" create="false" edit="false"
+                  delete="false" decoration-danger="x_terlambat">
+                <field name="x_tanggal"/>
+                <field name="x_id_karyawan"/>
                 <field name="x_id_cabang"/>
-                <filter name="attendance_month" string="Bulan Ini"
-                        date="check_in" default_period="this_month"/>
+                <field name="x_check_in_pertama"/>
+                <field name="x_check_out_terakhir"/>
+                <field name="x_jam_kerja" widget="float_time" sum="Total"/>
+                <field name="x_terlambat" column_invisible="1"/>
+                <field name="x_menit_terlambat" sum="Total"/>
+            </tree>
+        </field>
+    </record>
+
+    <record id="view_cloudlaundry_rekap_kehadiran_graph" model="ir.ui.view">
+        <field name="name">cloudlaundry.rekap.kehadiran.graph</field>
+        <field name="model">cloudlaundry.rekap_kehadiran</field>
+        <field name="arch" type="xml">
+            <graph string="Rekap Kehadiran" type="bar">
+                <field name="x_id_karyawan"/>
+                <field name="x_hari_hadir" type="measure"/>
+            </graph>
+        </field>
+    </record>
+
+    <record id="view_cloudlaundry_rekap_kehadiran_search" model="ir.ui.view">
+        <field name="name">cloudlaundry.rekap.kehadiran.search</field>
+        <field name="model">cloudlaundry.rekap_kehadiran</field>
+        <field name="arch" type="xml">
+            <search string="Cari Rekap Kehadiran">
+                <field name="x_id_karyawan"/>
+                <field name="x_id_cabang"/>
+                <filter name="filter_rekap_periode" string="Periode" date="x_tanggal"/>
+                <separator/>
+                <filter name="filter_rekap_terlambat" string="Terlambat"
+                        domain="[('x_terlambat', '=', True)]"/>
                 <group expand="0" string="Kelompokkan">
-                    <filter name="attendance_by_employee" string="Karyawan"
-                            context="{'group_by': 'employee_id'}"/>
-                    <filter name="attendance_by_branch" string="Cabang"
+                    <filter name="group_rekap_karyawan" string="Karyawan"
+                            context="{'group_by': 'x_id_karyawan'}"/>
+                    <filter name="group_rekap_cabang" string="Cabang"
                             context="{'group_by': 'x_id_cabang'}"/>
-                    <filter name="attendance_by_day" string="Tanggal Check In"
-                            context="{'group_by': 'check_in:day'}"/>
+                    <filter name="group_rekap_bulan" string="Bulan"
+                            context="{'group_by': 'x_tanggal:month'}"/>
+                    <filter name="group_rekap_minggu" string="Minggu"
+                            context="{'group_by': 'x_tanggal:week'}"/>
                 </group>
             </search>
         </field>
@@ -36,10 +71,61 @@
 
     <record id="action_cloudlaundry_attendance_report" model="ir.actions.act_window">
         <field name="name">Rekap Kehadiran</field>
-        <field name="res_model">hr.attendance</field>
-        <field name="view_mode">pivot,tree</field>
-        <field name="view_id" ref="view_cloudlaundry_attendance_pivot"/>
-        <field name="search_view_id" ref="view_cloudlaundry_attendance_search"/>
+        <field name="res_model">cloudlaundry.rekap_kehadiran</field>
+        <field name="view_mode">pivot,tree,graph</field>
+        <field name="view_id" ref="view_cloudlaundry_rekap_kehadiran_pivot"/>
+        <field name="search_view_id" ref="view_cloudlaundry_rekap_kehadiran_search"/>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">Belum ada data kehadiran</p>
+            <p>Rekap terisi otomatis dari check-in dan check-out karyawan.</p>
+        </field>
+    </record>
+
+    <record id="view_cloudlaundry_ekspor_rekap_form" model="ir.ui.view">
+        <field name="name">cloudlaundry.ekspor.rekap.kehadiran.form</field>
+        <field name="model">cloudlaundry.ekspor_rekap_kehadiran</field>
+        <field name="arch" type="xml">
+            <form string="Ekspor Rekap Kehadiran">
+                <group>
+                    <group>
+                        <field name="x_tanggal_awal"/>
+                        <field name="x_tanggal_akhir"/>
+                    </group>
+                    <group>
+                        <field name="x_id_cabang" placeholder="Semua cabang"
+                               options="{'no_create': True}"/>
+                    </group>
+                </group>
+                <p class="text-muted">
+                    File CSV berisi hari hadir, total jam kerja, jumlah terlambat, dan
+                    total menit terlambat per karyawan. Untuk Excel, gunakan tombol
+                    unduh xlsx di tampilan pivot Rekap Kehadiran.
+                </p>
+                <footer>
+                    <button name="eksporCsv" type="object" string="Unduh CSV"
+                            class="btn-primary"/>
+                    <button string="Batal" special="cancel" class="btn-secondary"/>
+                </footer>
+            </form>
+        </field>
+    </record>
+
+    <record id="action_cloudlaundry_ekspor_rekap" model="ir.actions.act_window">
+        <field name="name">Ekspor Rekap Kehadiran</field>
+        <field name="res_model">cloudlaundry.ekspor_rekap_kehadiran</field>
+        <field name="view_mode">form</field>
+        <field name="target">new</field>
+    </record>
+
+    <record id="view_cloudlaundry_warehouse_form" model="ir.ui.view">
+        <field name="name">cloudlaundry.stock.warehouse.form</field>
+        <field name="model">stock.warehouse</field>
+        <field name="inherit_id" ref="stock.view_warehouse"/>
+        <field name="arch" type="xml">
+            <xpath expr="//field[@name='code']" position="after">
+                <field name="x_jam_masuk" widget="float_time"/>
+            </xpath>
+        </field>
     </record>
 
     <record id="view_cloudlaundry_sales_graph" model="ir.ui.view">
