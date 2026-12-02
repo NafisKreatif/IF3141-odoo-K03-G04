@@ -128,11 +128,158 @@
         </field>
     </record>
 
+    <!-- Dasbor KPI bulanan (FR-20) dan rekap komplain (FR-15). -->
+    <record id="view_cloudlaundry_kpi_graph" model="ir.ui.view">
+        <field name="name">cloudlaundry.kpi.bulanan.graph</field>
+        <field name="model">cloudlaundry.kpi_bulanan</field>
+        <field name="arch" type="xml">
+            <graph string="Omzet per Bulan" type="bar" stacked="1">
+                <field name="x_bulan" interval="month"/>
+                <field name="x_id_cabang"/>
+                <field name="x_omzet" type="measure"/>
+            </graph>
+        </field>
+    </record>
+
+    <record id="view_cloudlaundry_kpi_pivot" model="ir.ui.view">
+        <field name="name">cloudlaundry.kpi.bulanan.pivot</field>
+        <field name="model">cloudlaundry.kpi_bulanan</field>
+        <field name="arch" type="xml">
+            <pivot string="KPI Bulanan" disable_linking="1">
+                <field name="x_bulan" interval="month" type="row"/>
+                <field name="x_id_cabang" type="row"/>
+                <field name="x_omzet" type="measure"/>
+                <field name="x_volume_kg" type="measure"/>
+                <field name="x_persen_tepat_janji" type="measure"/>
+                <field name="x_persen_antar_tepat_waktu" type="measure"/>
+                <field name="x_persen_kurir_internal" type="measure"/>
+                <field name="x_jumlah_komplain" type="measure"/>
+                <field name="x_jumlah_cuci_ulang" type="measure"/>
+            </pivot>
+        </field>
+    </record>
+
+    <record id="view_cloudlaundry_kpi_tree" model="ir.ui.view">
+        <field name="name">cloudlaundry.kpi.bulanan.tree</field>
+        <field name="model">cloudlaundry.kpi_bulanan</field>
+        <field name="arch" type="xml">
+            <tree string="KPI Bulanan" create="false" edit="false" delete="false">
+                <field name="x_bulan"/>
+                <field name="x_id_cabang"/>
+                <field name="x_omzet" sum="Total"/>
+                <field name="x_jumlah_pesanan" sum="Total"/>
+                <field name="x_volume_kg" sum="Total"/>
+                <field name="x_persen_tepat_janji" widget="percentpie" optional="show"/>
+                <field name="x_persen_antar_tepat_waktu" widget="percentpie" optional="show"/>
+                <field name="x_persen_kurir_internal" widget="percentpie" optional="show"/>
+                <field name="x_jumlah_komplain" sum="Total"/>
+                <field name="x_jumlah_cuci_ulang" sum="Total"/>
+                <field name="x_komplain_terlambat" sum="Total" optional="show"/>
+            </tree>
+        </field>
+    </record>
+
+    <record id="view_cloudlaundry_kpi_search" model="ir.ui.view">
+        <field name="name">cloudlaundry.kpi.bulanan.search</field>
+        <field name="model">cloudlaundry.kpi_bulanan</field>
+        <field name="arch" type="xml">
+            <search string="Cari KPI">
+                <field name="x_id_cabang"/>
+                <filter name="filter_kpi_periode" string="Periode" date="x_bulan"/>
+                <separator/>
+                <filter name="filter_kpi_ada_komplain" string="Ada Komplain"
+                        domain="[('x_jumlah_komplain', '&gt;', 0)]"/>
+                <group expand="0" string="Kelompokkan">
+                    <filter name="group_kpi_bulan" string="Bulan"
+                            context="{'group_by': 'x_bulan:month'}"/>
+                    <filter name="group_kpi_cabang" string="Cabang"
+                            context="{'group_by': 'x_id_cabang'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <record id="action_cloudlaundry_kpi" model="ir.actions.act_window">
+        <field name="name">Dasbor KPI Bulanan</field>
+        <field name="res_model">cloudlaundry.kpi_bulanan</field>
+        <field name="view_mode">graph,pivot,tree</field>
+        <field name="view_id" ref="view_cloudlaundry_kpi_graph"/>
+        <field name="search_view_id" ref="view_cloudlaundry_kpi_search"/>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">Belum ada data KPI</p>
+            <p>KPI terisi otomatis dari pesanan, pengantaran, dan kasus komplain.</p>
+        </field>
+    </record>
+
+    <record id="action_cloudlaundry_kpi_graph" model="ir.actions.act_window.view">
+        <field name="sequence" eval="1"/>
+        <field name="view_mode">graph</field>
+        <field name="view_id" ref="view_cloudlaundry_kpi_graph"/>
+        <field name="act_window_id" ref="action_cloudlaundry_kpi"/>
+    </record>
+
+    <record id="action_cloudlaundry_kpi_pivot" model="ir.actions.act_window.view">
+        <field name="sequence" eval="2"/>
+        <field name="view_mode">pivot</field>
+        <field name="view_id" ref="view_cloudlaundry_kpi_pivot"/>
+        <field name="act_window_id" ref="action_cloudlaundry_kpi"/>
+    </record>
+
+    <record id="view_cloudlaundry_rekap_komplain_pivot" model="ir.ui.view">
+        <field name="name">cloudlaundry.rekap.komplain.pivot</field>
+        <field name="model">cloudlaundry.kpi_bulanan</field>
+        <field name="arch" type="xml">
+            <pivot string="Rekap Komplain dan Cuci Ulang" disable_linking="1">
+                <field name="x_bulan" interval="month" type="row"/>
+                <field name="x_id_cabang" type="col"/>
+                <field name="x_jumlah_komplain" type="measure"/>
+                <field name="x_jumlah_cuci_ulang" type="measure"/>
+                <field name="x_komplain_terlambat" type="measure"/>
+            </pivot>
+        </field>
+    </record>
+
+    <record id="view_cloudlaundry_rekap_komplain_graph" model="ir.ui.view">
+        <field name="name">cloudlaundry.rekap.komplain.graph</field>
+        <field name="model">cloudlaundry.kpi_bulanan</field>
+        <field name="arch" type="xml">
+            <graph string="Komplain per Bulan" type="line">
+                <field name="x_bulan" interval="month"/>
+                <field name="x_jumlah_komplain" type="measure"/>
+            </graph>
+        </field>
+    </record>
+
+    <record id="action_cloudlaundry_rekap_komplain" model="ir.actions.act_window">
+        <field name="name">Rekap Komplain dan Cuci Ulang</field>
+        <field name="res_model">cloudlaundry.kpi_bulanan</field>
+        <field name="view_mode">pivot,graph</field>
+        <field name="view_id" ref="view_cloudlaundry_rekap_komplain_pivot"/>
+        <field name="search_view_id" ref="view_cloudlaundry_kpi_search"/>
+        <field name="domain">[('x_jumlah_komplain', '&gt;', 0)]</field>
+    </record>
+
+    <record id="action_cloudlaundry_rekap_komplain_pivot" model="ir.actions.act_window.view">
+        <field name="sequence" eval="1"/>
+        <field name="view_mode">pivot</field>
+        <field name="view_id" ref="view_cloudlaundry_rekap_komplain_pivot"/>
+        <field name="act_window_id" ref="action_cloudlaundry_rekap_komplain"/>
+    </record>
+
+    <record id="action_cloudlaundry_rekap_komplain_graph" model="ir.actions.act_window.view">
+        <field name="sequence" eval="2"/>
+        <field name="view_mode">graph</field>
+        <field name="view_id" ref="view_cloudlaundry_rekap_komplain_graph"/>
+        <field name="act_window_id" ref="action_cloudlaundry_rekap_komplain"/>
+    </record>
+
+    <!-- Laporan penjualan lintas cabang (FR-20). -->
     <record id="view_cloudlaundry_sales_graph" model="ir.ui.view">
         <field name="name">cloudlaundry.sales.graph</field>
         <field name="model">sale.order</field>
         <field name="arch" type="xml">
-            <graph string="Dasbor Penjualan" type="bar">
+            <graph string="Laporan Penjualan" type="bar" stacked="1">
+                <field name="date_order" interval="month"/>
                 <field name="warehouse_id"/>
                 <field name="amount_total" type="measure"/>
             </graph>
@@ -152,11 +299,66 @@
     </record>
 
     <record id="action_cloudlaundry_dashboard" model="ir.actions.act_window">
-        <field name="name">Dasbor KPI dan Laporan</field>
+        <field name="name">Laporan Penjualan</field>
         <field name="res_model">sale.order</field>
         <field name="view_mode">graph,pivot,tree</field>
         <field name="view_id" ref="view_cloudlaundry_sales_graph"/>
-        <field name="context">{'search_default_group_order_branch': 1}</field>
+        <field name="search_view_id" ref="view_cloudlaundry_order_search"/>
+        <field name="domain">[('state', '!=', 'cancel')]</field>
+    </record>
+
+    <!-- Laporan pembelian per supplier dan bulan (FR-20). -->
+    <record id="view_cloudlaundry_purchase_graph" model="ir.ui.view">
+        <field name="name">cloudlaundry.purchase.graph</field>
+        <field name="model">purchase.order</field>
+        <field name="arch" type="xml">
+            <graph string="Laporan Pembelian" type="bar" stacked="1">
+                <field name="date_order" interval="month"/>
+                <field name="partner_id"/>
+                <field name="amount_total" type="measure"/>
+            </graph>
+        </field>
+    </record>
+
+    <record id="view_cloudlaundry_purchase_pivot" model="ir.ui.view">
+        <field name="name">cloudlaundry.purchase.pivot</field>
+        <field name="model">purchase.order</field>
+        <field name="arch" type="xml">
+            <pivot string="Laporan Pembelian">
+                <field name="partner_id" type="row"/>
+                <field name="date_order" interval="month" type="col"/>
+                <field name="amount_total" type="measure"/>
+            </pivot>
+        </field>
+    </record>
+
+    <record id="action_cloudlaundry_purchase_report" model="ir.actions.act_window">
+        <field name="name">Laporan Pembelian</field>
+        <field name="res_model">purchase.order</field>
+        <field name="view_mode">graph,pivot,tree</field>
+        <field name="view_id" ref="view_cloudlaundry_purchase_graph"/>
+        <field name="domain">[('state', '!=', 'cancel')]</field>
+    </record>
+
+    <record id="action_cloudlaundry_purchase_report_graph" model="ir.actions.act_window.view">
+        <field name="sequence" eval="1"/>
+        <field name="view_mode">graph</field>
+        <field name="view_id" ref="view_cloudlaundry_purchase_graph"/>
+        <field name="act_window_id" ref="action_cloudlaundry_purchase_report"/>
+    </record>
+
+    <record id="action_cloudlaundry_purchase_report_pivot" model="ir.actions.act_window.view">
+        <field name="sequence" eval="2"/>
+        <field name="view_mode">pivot</field>
+        <field name="view_id" ref="view_cloudlaundry_purchase_pivot"/>
+        <field name="act_window_id" ref="action_cloudlaundry_purchase_report"/>
+    </record>
+
+    <record id="action_cloudlaundry_purchase_report_tree" model="ir.actions.act_window.view">
+        <field name="sequence" eval="3"/>
+        <field name="view_mode">tree</field>
+        <field name="view_id" ref="view_cloudlaundry_purchase_tree"/>
+        <field name="act_window_id" ref="action_cloudlaundry_purchase_report"/>
     </record>
 
     <record id="view_cloudlaundry_users_tree" model="ir.ui.view">

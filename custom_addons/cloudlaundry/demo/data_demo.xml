@@ -1015,5 +1015,122 @@
             <field name="x_status">berhasil</field>
             <field name="x_waktu">2026-11-13 12:30:00</field>
         </record>
+
+        <!-- Data Oktober untuk tren Dasbor KPI (FR-20) dan rekap komplain (FR-15).
+             Jam dalam UTC. okt_01 dan okt_03 siap sebelum janji, okt_02 terlambat.
+             Antar okt_01 tepat waktu oleh kurir internal, antar okt_03 terlambat
+             oleh kurir pihak ketiga (tanpa kurir internal). -->
+        <record id="pesanan_okt_01" model="sale.order">
+            <field name="partner_id" ref="pelanggan_03"/>
+            <field name="warehouse_id" ref="cabang_dipatiukur"/>
+            <field name="x_id_admin" ref="base.user_admin"/>
+            <field name="x_tipe">pickup</field>
+            <field name="x_tahap">selesai</field>
+            <field name="x_status_bayar">lunas</field>
+            <field name="date_order">2026-10-12 02:00:00</field>
+            <field name="x_waktu_diterima">2026-10-12 02:00:00</field>
+            <field name="x_perkiraan_selesai">2026-10-15 02:00:00</field>
+            <field name="x_token_portal">cloudlaundry-demo-order-okt-01</field>
+        </record>
+        <record id="pesanan_okt_02" model="sale.order">
+            <field name="partner_id" ref="pelanggan_01"/>
+            <field name="warehouse_id" ref="cabang_ciumbuleuit"/>
+            <field name="x_id_admin" ref="base.user_admin"/>
+            <field name="x_tipe">walk_in</field>
+            <field name="x_tahap">selesai</field>
+            <field name="x_status_bayar">lunas</field>
+            <field name="date_order">2026-10-20 03:00:00</field>
+            <field name="x_waktu_diterima">2026-10-20 03:00:00</field>
+            <field name="x_perkiraan_selesai">2026-10-21 03:00:00</field>
+            <field name="x_token_portal">cloudlaundry-demo-order-okt-02</field>
+        </record>
+        <record id="pesanan_okt_03" model="sale.order">
+            <field name="partner_id" ref="pelanggan_02"/>
+            <field name="warehouse_id" ref="cabang_dipatiukur"/>
+            <field name="x_id_admin" ref="base.user_admin"/>
+            <field name="x_tipe">pickup</field>
+            <field name="x_tahap">selesai</field>
+            <field name="x_status_bayar">lunas</field>
+            <field name="date_order">2026-10-25 01:00:00</field>
+            <field name="x_waktu_diterima">2026-10-25 01:00:00</field>
+            <field name="x_perkiraan_selesai">2026-10-28 01:00:00</field>
+            <field name="x_token_portal">cloudlaundry-demo-order-okt-03</field>
+        </record>
+        <record id="detail_pesanan_okt_01" model="sale.order.line">
+            <field name="order_id" ref="pesanan_okt_01"/>
+            <field name="product_id" ref="layanan_cuci_kg_variant"/>
+            <field name="name">Cuci Reguler per Kg</field>
+            <field name="product_uom" ref="uom.product_uom_kgm"/>
+            <field name="product_uom_qty">5</field>
+            <field name="price_unit">7000</field>
+        </record>
+        <record id="detail_pesanan_okt_02" model="sale.order.line">
+            <field name="order_id" ref="pesanan_okt_02"/>
+            <field name="product_id" ref="layanan_express_kg_variant"/>
+            <field name="name">Cuci Express per Kg</field>
+            <field name="product_uom" ref="uom.product_uom_kgm"/>
+            <field name="product_uom_qty">3</field>
+            <field name="price_unit">12000</field>
+        </record>
+        <record id="detail_pesanan_okt_03" model="sale.order.line">
+            <field name="order_id" ref="pesanan_okt_03"/>
+            <field name="product_id" ref="layanan_cuci_kg_variant"/>
+            <field name="name">Cuci Reguler per Kg</field>
+            <field name="product_uom" ref="uom.product_uom_kgm"/>
+            <field name="product_uom_qty">6</field>
+            <field name="price_unit">7000</field>
+        </record>
+        <record id="riwayat_okt_01" model="cloudlaundry.riwayat_status">
+            <field name="x_id_pesanan" ref="pesanan_okt_01"/>
+            <field name="x_tahap">siap_antar</field>
+            <field name="x_id_karyawan" ref="karyawan_03"/>
+            <field name="x_waktu">2026-10-14 09:00:00</field>
+        </record>
+        <record id="riwayat_okt_02" model="cloudlaundry.riwayat_status">
+            <field name="x_id_pesanan" ref="pesanan_okt_02"/>
+            <field name="x_tahap">siap_antar</field>
+            <field name="x_id_karyawan" ref="karyawan_01"/>
+            <field name="x_waktu">2026-10-21 06:00:00</field>
+        </record>
+        <record id="riwayat_okt_03" model="cloudlaundry.riwayat_status">
+            <field name="x_id_pesanan" ref="pesanan_okt_03"/>
+            <field name="x_tahap">siap_antar</field>
+            <field name="x_id_karyawan" ref="karyawan_03"/>
+            <field name="x_waktu">2026-10-27 08:00:00</field>
+        </record>
+        <record id="pengantaran_okt_01" model="cloudlaundry.pengantaran">
+            <field name="x_id_pesanan" ref="pesanan_okt_01"/>
+            <field name="x_id_kurir" ref="karyawan_04"/>
+            <field name="x_jenis">antar</field>
+            <field name="x_alamat">Jl. Tubagus Ismail No. 8, Bandung</field>
+            <field name="x_jadwal">2026-10-15 03:00:00</field>
+            <field name="x_status">diterima</field>
+            <field name="x_waktu_update">2026-10-15 02:40:00</field>
+        </record>
+        <record id="pengantaran_okt_03" model="cloudlaundry.pengantaran">
+            <field name="x_id_pesanan" ref="pesanan_okt_03"/>
+            <field name="x_jenis">antar</field>
+            <field name="x_alamat">Jl. Sukajadi No. 14, Bandung</field>
+            <field name="x_jadwal">2026-10-28 04:00:00</field>
+            <field name="x_status">diterima</field>
+            <field name="x_waktu_update">2026-10-28 05:30:00</field>
+        </record>
+        <record id="komplain_okt_01" model="project.task">
+            <field name="name">KMP-2026-006</field>
+            <field name="project_id" ref="project_operasional"/>
+            <field name="description">Kemeja masih berbau apek, pelanggan meminta cuci ulang.</field>
+            <field name="x_jenis_cloudlaundry">komplain</field>
+            <field name="x_id_cabang" ref="cabang_ciumbuleuit"/>
+            <field name="x_id_pesanan" ref="pesanan_okt_02"/>
+            <field name="x_id_pic_komplain" ref="karyawan_01"/>
+            <field name="x_id_pencatat" ref="base.user_admin"/>
+            <field name="x_status_komplain">selesai</field>
+            <field name="x_pernah_cuci_ulang" eval="True"/>
+            <field name="x_waktu_dicatat">2026-10-22 02:00:00</field>
+            <field name="x_tenggat_tanggapan">2026-10-23 02:00:00</field>
+            <field name="x_tenggat_selesai">2026-10-25 02:00:00</field>
+            <field name="x_hasil_penyelesaian">Dicuci ulang dan diantar kembali.</field>
+            <field name="x_terlambat" eval="True"/>
+        </record>
     </data>
 </odoo>

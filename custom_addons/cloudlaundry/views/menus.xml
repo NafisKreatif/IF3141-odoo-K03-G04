@@ -60,9 +60,25 @@
               parent="menu_cloudlaundry_root" action="action_cloudlaundry_ekspor_rekap"
               sequence="125" groups="cloudlaundry.group_cloudlaundry_hr"/>
 
-    <menuitem id="menu_cloudlaundry_dashboard" name="Dasbor KPI dan Laporan"
-              parent="menu_cloudlaundry_root" action="action_cloudlaundry_dashboard"
+    <menuitem id="menu_cloudlaundry_dasbor_laporan" name="Dasbor KPI dan Laporan"
+              parent="menu_cloudlaundry_root"
               sequence="130" groups="cloudlaundry.group_cloudlaundry_owner,cloudlaundry.group_cloudlaundry_area_manager,cloudlaundry.group_cloudlaundry_kepala_store,cloudlaundry.group_cloudlaundry_finance"/>
+
+    <menuitem id="menu_cloudlaundry_kpi" name="Dasbor KPI Bulanan"
+              parent="menu_cloudlaundry_dasbor_laporan" action="action_cloudlaundry_kpi"
+              sequence="10" groups="cloudlaundry.group_cloudlaundry_owner,cloudlaundry.group_cloudlaundry_area_manager,cloudlaundry.group_cloudlaundry_kepala_store,cloudlaundry.group_cloudlaundry_finance"/>
+
+    <menuitem id="menu_cloudlaundry_rekap_komplain" name="Rekap Komplain dan Cuci Ulang"
+              parent="menu_cloudlaundry_dasbor_laporan" action="action_cloudlaundry_rekap_komplain"
+              sequence="20" groups="cloudlaundry.group_cloudlaundry_owner,cloudlaundry.group_cloudlaundry_area_manager,cloudlaundry.group_cloudlaundry_kepala_store"/>
+
+    <menuitem id="menu_cloudlaundry_dashboard" name="Laporan Penjualan"
+              parent="menu_cloudlaundry_dasbor_laporan" action="action_cloudlaundry_dashboard"
+              sequence="30" groups="cloudlaundry.group_cloudlaundry_owner,cloudlaundry.group_cloudlaundry_area_manager,cloudlaundry.group_cloudlaundry_kepala_store,cloudlaundry.group_cloudlaundry_finance"/>
+
+    <menuitem id="menu_cloudlaundry_purchase_report" name="Laporan Pembelian"
+              parent="menu_cloudlaundry_dasbor_laporan" action="action_cloudlaundry_purchase_report"
+              sequence="40" groups="cloudlaundry.group_cloudlaundry_owner,cloudlaundry.group_cloudlaundry_kepala_store,cloudlaundry.group_cloudlaundry_finance"/>
 
     <menuitem id="menu_cloudlaundry_users" name="Akun dan Hak Akses"
               parent="menu_cloudlaundry_root" action="action_cloudlaundry_users"

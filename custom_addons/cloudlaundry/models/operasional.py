@@ -565,6 +565,23 @@ class KasusKomplain(models.Model):
     x_tenggat_selesai = fields.Datetime(string="Tenggat Selesai")
     x_hasil_penyelesaian = fields.Text(string="Hasil Penyelesaian")
     x_terlambat = fields.Boolean(string="Terlambat")
+    # Tetap True walau status sudah Selesai, agar rekap cuci ulang (FR-15)
+    # tidak hilang setelah kasus ditutup.
+    x_pernah_cuci_ulang = fields.Boolean(
+        string="Pernah Cuci Ulang", readonly=True, copy=False
+    )
+
+    @api.model_create_multi
+    def create(self, vals_list):
+        for vals in vals_list:
+            if vals.get("x_status_komplain") == "cuci_ulang":
+                vals["x_pernah_cuci_ulang"] = True
+        return super().create(vals_list)
+
+    def write(self, vals):
+        if vals.get("x_status_komplain") == "cuci_ulang":
+            vals = dict(vals, x_pernah_cuci_ulang=True)
+        return super().write(vals)
 
     def buatKasus(self):
         pass
