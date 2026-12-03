@@ -115,6 +115,12 @@ class Karyawan(models.Model):
 
     x_id_cabang = fields.Many2one("stock.warehouse", string="Cabang")
 
+    def write(self, vals):
+        res = super().write(vals)
+        if "x_id_cabang" in vals:
+            self.env.registry.clear_cache()
+        return res
+
     def tambahKaryawan(self):
         pass
 
@@ -156,6 +162,12 @@ class AkunPengguna(models.Model):
         string="Peran CloudLaundry",
     )
     x_terakhir_login = fields.Datetime(string="Terakhir Login")
+    x_id_cabang = fields.Many2one(
+        "stock.warehouse",
+        string="Cabang",
+        related="x_id_karyawan.x_id_cabang",
+        readonly=True,
+    )
 
     _sql_constraints = [
         (
@@ -179,6 +191,8 @@ class AkunPengguna(models.Model):
         res = super().write(vals)
         if "x_peran" in vals:
             self.aturPeran()
+        if "x_id_karyawan" in vals:
+            self.env.registry.clear_cache()
         return res
 
     def buatAkun(self):
