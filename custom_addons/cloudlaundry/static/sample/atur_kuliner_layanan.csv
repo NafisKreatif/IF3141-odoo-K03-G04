@@ -1,0 +1,11 @@
+nama_layanan,jenis,satuan,tarif,durasi_jam
+Cuci Lipat per Kg,reguler,kg,8000,
+Cuci Setrika Express per Kg,express,kg,15000,
+Cuci Setrika Kilat per Kg,kilat,kg,20000,
+Cuci Bed Cover,satuan,pcs,35000,48
+Cuci Sepatu,satuan,pcs,0,72
+Dry Clean Jas,premium,pcs,50000,72
+Cuci Karpet,satuan,m2,25000,96
+Cuci Boneka,satuan,pcs,25000,48
+Setrika Saja per Kg,reguler,kg,6000,
+Paket Langganan Mahasiswa,langganan,kg,200000,720

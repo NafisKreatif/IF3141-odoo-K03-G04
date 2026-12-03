@@ -12,7 +12,7 @@ class TestDataMaster(TransactionCase):
         cls.Pelanggan = cls.env["res.partner"]
         cls.uom_kg = cls.env.ref("uom.product_uom_kgm")
 
-    def _buat_layanan(self, **vals):
+    def _buat_layanan(self, pengguna=None, **vals):
         data = {
             "name": "Layanan Uji Master",
             "detailed_type": "service",
@@ -24,7 +24,10 @@ class TestDataMaster(TransactionCase):
             "x_satuan_harga": "kg",
         }
         data.update(vals)
-        return self.env["product.template"].create(data)
+        Layanan = self.env["product.template"]
+        if pengguna:
+            Layanan = Layanan.with_user(pengguna)
+        return Layanan.create(data)
 
     def test_01_tiga_format_nomor_tersimpan_identik(self):
         for format_nomor in ("0812-3456 7890", "+6281234567890", NOMOR_BAKU):
@@ -154,3 +157,33 @@ class TestDataMaster(TransactionCase):
         self.assertEqual(pesanan_1.amount_total, 14000.0)
         self.assertEqual(pesanan_2.order_line.price_unit, 9000.0)
         self.assertEqual(pesanan_2.amount_total, 18000.0)
+
+    def test_09_admin_dapat_membuat_layanan(self):
+        admin = (
+            self.env["res.users"]
+            .with_context(no_reset_password=True)
+            .create(
+                {
+                    "name": "Admin Uji Layanan",
+                    "login": "admin_uji_layanan",
+                    "groups_id": [
+                        (
+                            6,
+                            0,
+                            [
+                                self.env.ref("base.group_user").id,
+                                self.env.ref("cloudlaundry.group_cloudlaundry_admin").id,
+                            ],
+                        )
+                    ],
+                }
+            )
+        )
+        layanan = self._buat_layanan(pengguna=admin, name="Layanan Uji Admin")
+        self.assertEqual(layanan.create_uid, admin)
+        tersimpan = self.env["product.template"].search(
+            [("name", "=", "Layanan Uji Admin")]
+        )
+        self.assertEqual(tersimpan, layanan)
+        self.assertTrue(tersimpan.product_variant_id)
+        self.assertEqual(tersimpan.x_durasi_jam, 72.0)
