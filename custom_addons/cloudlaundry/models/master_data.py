@@ -1,8 +1,10 @@
+import re
 from datetime import datetime, time, timedelta
 
 import pytz
 
-from odoo import Command, api, fields, models
+from odoo import Command, _, api, fields, models
+from odoo.exceptions import ValidationError
 
 # Semua cabang ada di Bandung. Dipakai jika akun belum mengatur zona waktu.
 ZONA_WAKTU_DEFAULT = "Asia/Jakarta"
@@ -18,6 +20,8 @@ PERAN_KE_GRUP = {
     "kurir": "cloudlaundry.group_cloudlaundry_kurir",
     "administrator_sistem": "cloudlaundry.group_cloudlaundry_admin_sistem",
 }
+
+DURASI_DEFAULT_JAM = {"reguler": 72.0, "express": 24.0, "kilat": 4.0}
 
 
 def zona_waktu(env):
@@ -77,8 +81,78 @@ class Pelanggan(models.Model):
     def ubahPelanggan(self):
         pass
 
-    def cekDuplikasi(self):
-        pass
+    @api.model
+    def _normalisasi_no_whatsapp(self, nomor):
+        bersih = re.sub(r"[\s\-.()]", "", nomor or "")
+        if not bersih:
+            return False
+        if bersih.startswith("+62"):
+            bersih = "62" + bersih[3:]
+        elif bersih.startswith("0"):
+            bersih = "62" + bersih[1:]
+        if not re.fullmatch(r"[0-9]{10,15}", bersih):
+            raise ValidationError(
+                _(
+                    "Nomor WhatsApp %(nomor)s tidak valid. Gunakan 10 sampai 15 digit angka.",
+                    nomor=nomor,
+                )
+            )
+        return bersih
+
+    def cekDuplikasi(self, nomor):
+        nomor = self._normalisasi_no_whatsapp(nomor)
+        if nomor:
+            pemakai = (
+                self.sudo()
+                .with_context(active_test=False)
+                .search(
+                    [("x_no_whatsapp", "=", nomor), ("id", "not in", self.ids)],
+                    limit=1,
+                )
+            )
+            if pemakai:
+                raise ValidationError(
+                    _(
+                        "Nomor WhatsApp %(nomor)s sudah dipakai oleh pelanggan %(nama)s.",
+                        nomor=nomor,
+                        nama=pemakai.name,
+                    )
+                )
+        return nomor
+
+    @api.model_create_multi
+    def create(self, vals_list):
+        vals_list = [dict(vals) for vals in vals_list]
+        dipakai = {}
+        for vals in vals_list:
+            if "x_no_whatsapp" not in vals:
+                continue
+            nomor = self.cekDuplikasi(vals["x_no_whatsapp"])
+            if nomor in dipakai:
+                raise ValidationError(
+                    _(
+                        "Nomor WhatsApp %(nomor)s sudah dipakai oleh pelanggan %(nama)s.",
+                        nomor=nomor,
+                        nama=dipakai[nomor],
+                    )
+                )
+            if nomor:
+                dipakai[nomor] = vals.get("name") or ""
+            vals["x_no_whatsapp"] = nomor
+        return super().create(vals_list)
+
+    def write(self, vals):
+        if "x_no_whatsapp" in vals:
+            nomor = self.cekDuplikasi(vals["x_no_whatsapp"])
+            if nomor and len(self) > 1:
+                raise ValidationError(
+                    _(
+                        "Nomor WhatsApp %(nomor)s tidak dapat dipakai oleh lebih dari satu pelanggan.",
+                        nomor=nomor,
+                    )
+                )
+            vals = dict(vals, x_no_whatsapp=nomor)
+        return super().write(vals)
 
 
 class Layanan(models.Model):
@@ -100,6 +174,52 @@ class Layanan(models.Model):
     )
     x_durasi_jam = fields.Float(string="Durasi (Jam)")
 
+    @api.constrains("x_jenis_layanan", "list_price", "x_satuan_harga")
+    def _check_layanan(self):
+        for layanan in self:
+            if not layanan.x_jenis_layanan:
+                continue
+            if layanan.list_price <= 0:
+                raise ValidationError(
+                    _(
+                        "Tarif layanan %(nama)s harus lebih dari 0.",
+                        nama=layanan.name,
+                    )
+                )
+            if not layanan.x_satuan_harga:
+                raise ValidationError(
+                    _(
+                        "Satuan harga layanan %(nama)s wajib diisi.",
+                        nama=layanan.name,
+                    )
+                )
+
+    @api.onchange("x_jenis_layanan")
+    def _onchange_x_jenis_layanan(self):
+        durasi = DURASI_DEFAULT_JAM.get(self.x_jenis_layanan)
+        if durasi and not self.x_durasi_jam:
+            self.x_durasi_jam = durasi
+
+    def _isi_durasi_default(self):
+        for jenis, durasi in DURASI_DEFAULT_JAM.items():
+            kosong = self.filtered(
+                lambda r: r.x_jenis_layanan == jenis and not r.x_durasi_jam
+            )
+            if kosong:
+                kosong.write({"x_durasi_jam": durasi})
+
+    @api.model_create_multi
+    def create(self, vals_list):
+        layanan = super().create(vals_list)
+        layanan._isi_durasi_default()
+        return layanan
+
+    def write(self, vals):
+        res = super().write(vals)
+        if "x_jenis_layanan" in vals or "x_durasi_jam" in vals:
+            self._isi_durasi_default()
+        return res
+
     def tambahLayanan(self):
         pass
 
@@ -114,6 +234,12 @@ class Karyawan(models.Model):
     _inherit = "hr.employee"
 
     x_id_cabang = fields.Many2one("stock.warehouse", string="Cabang")
+
+    def write(self, vals):
+        res = super().write(vals)
+        if "x_id_cabang" in vals:
+            self.env.registry.clear_cache()
+        return res
 
     def tambahKaryawan(self):
         pass
@@ -156,6 +282,12 @@ class AkunPengguna(models.Model):
         string="Peran CloudLaundry",
     )
     x_terakhir_login = fields.Datetime(string="Terakhir Login")
+    x_id_cabang = fields.Many2one(
+        "stock.warehouse",
+        string="Cabang",
+        related="x_id_karyawan.x_id_cabang",
+        readonly=True,
+    )
 
     _sql_constraints = [
         (
@@ -179,6 +311,8 @@ class AkunPengguna(models.Model):
         res = super().write(vals)
         if "x_peran" in vals:
             self.aturPeran()
+        if "x_id_karyawan" in vals:
+            self.env.registry.clear_cache()
         return res
 
     def buatAkun(self):

@@ -786,6 +786,7 @@ class RiwayatStatus(models.Model):
         required=True,
         ondelete="cascade",
         index=True,
+        auto_join=True,
     )
     x_tahap = fields.Selection(
         TAHAP_SELECTION,
@@ -834,6 +835,7 @@ class Pengantaran(models.Model):
         required=True,
         ondelete="cascade",
         index=True,
+        auto_join=True,
     )
     x_id_kurir = fields.Many2one("hr.employee", string="Kurir")
     x_jenis = fields.Selection(
@@ -877,6 +879,7 @@ class Pembayaran(models.Model):
         required=True,
         ondelete="cascade",
         index=True,
+        auto_join=True,
     )
     x_metode = fields.Selection(
         [("qris", "QRIS"), ("tunai", "Tunai")],
