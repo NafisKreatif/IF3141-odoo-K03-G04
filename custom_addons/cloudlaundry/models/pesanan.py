@@ -1,4 +1,5 @@
 import base64
+import math
 import os
 import secrets
 from datetime import timedelta
@@ -76,6 +77,10 @@ class Pesanan(models.Model):
         default="belum_lunas",
         required=True,
         tracking=True,
+    )
+    x_lama_tunggakan = fields.Char(
+        string="Lama Tunggakan",
+        compute="_compute_x_lama_tunggakan",
     )
     x_waktu_diterima = fields.Datetime(
         string="Waktu Diterima",
@@ -162,6 +167,29 @@ class Pesanan(models.Model):
             else:
                 order.x_perkiraan_selesai = False
 
+    @api.depends("x_status_bayar", "x_waktu_diterima")
+    def _compute_x_lama_tunggakan(self):
+        sekarang = fields.Datetime.now()
+        for order in self:
+            if order.x_status_bayar != "belum_lunas" or not order.x_waktu_diterima:
+                order.x_lama_tunggakan = False
+                continue
+
+            total_menit = max(
+                int((sekarang - order.x_waktu_diterima).total_seconds() // 60),
+                0,
+            )
+            hari, sisa_menit = divmod(total_menit, 24 * 60)
+            jam, menit = divmod(sisa_menit, 60)
+            bagian = []
+            if hari:
+                bagian.append(f"{hari} hari")
+            if jam:
+                bagian.append(f"{jam} jam")
+            if menit or not bagian:
+                bagian.append(f"{menit} menit")
+            order.x_lama_tunggakan = " ".join(bagian)
+
     @api.depends("x_token_portal")
     def _compute_x_url_portal(self):
         base_url = (
@@ -230,6 +258,35 @@ class Pesanan(models.Model):
         return orders
 
     def write(self, vals):
+        if "x_status_bayar" in vals:
+            payment_model = self.env["cloudlaundry.pembayaran"]
+            status_baru = vals["x_status_bayar"]
+            for order in self:
+                if order.x_status_bayar == "lunas" and status_baru != "lunas":
+                    raise ValidationError(
+                        _(
+                            "Status pembayaran pesanan %(name)s sudah Lunas dan tidak dapat dibatalkan tanpa proses pengembalian dana.",
+                            name=order.name,
+                        )
+                    )
+                if status_baru == "lunas" and order.x_status_bayar != "lunas":
+                    total_tagihan = order.hitungTagihan()
+                    if order.currency_id.is_zero(total_tagihan):
+                        raise ValidationError(
+                            _(
+                                "Tagihan pesanan %(name)s harus lebih dari nol.",
+                                name=order.name,
+                            )
+                        )
+                    sisa_tagihan = payment_model._hitung_sisa_tagihan(order)
+                    if not order.currency_id.is_zero(sisa_tagihan):
+                        raise ValidationError(
+                            _(
+                                "Pesanan %(name)s hanya dapat ditandai Lunas setelah seluruh sisa tagihan dibayar.",
+                                name=order.name,
+                            )
+                        )
+
         if "x_tahap" not in vals:
             return super().write(vals)
 
@@ -309,6 +366,11 @@ class Pesanan(models.Model):
         if len(self) == 1:
             return self.amount_total
         return sum(self.mapped("amount_total"))
+
+    def action_catat_pembayaran_tunai(self):
+        self.ensure_one()
+        self.env["cloudlaundry.pembayaran"].catatTunai(self)
+        return {"type": "ir.actions.client", "tag": "reload"}
 
     def perbaruiTahap(self, tahap_baru=None):
         if tahap_baru is None:
@@ -859,5 +921,95 @@ class Pembayaran(models.Model):
     def verifikasiNotifikasi(self):
         pass
 
-    def catatTunai(self):
-        pass
+    def _hitung_sisa_tagihan(self, pesanan):
+        pesanan.ensure_one()
+        mata_uang = pesanan.currency_id
+        total_tagihan = mata_uang.round(pesanan.hitungTagihan())
+        pembayaran_berhasil = self.search(
+            [
+                ("x_id_pesanan", "=", pesanan.id),
+                ("x_status", "=", "berhasil"),
+            ]
+        )
+        if any(p.x_mata_uang_id != mata_uang for p in pembayaran_berhasil):
+            raise ValidationError(
+                _(
+                    "Mata uang pembayaran berhasil untuk pesanan %(name)s tidak sesuai dengan mata uang tagihannya.",
+                    name=pesanan.name,
+                )
+            )
+        if any(
+            mata_uang.compare_amounts(p.x_nominal, 0) <= 0
+            for p in pembayaran_berhasil
+        ):
+            raise ValidationError(
+                _(
+                    "Nominal pembayaran berhasil untuk pesanan %(name)s harus positif.",
+                    name=pesanan.name,
+                )
+            )
+
+        total_dibayar = mata_uang.round(
+            sum(pembayaran_berhasil.mapped("x_nominal"))
+        )
+        if mata_uang.compare_amounts(total_dibayar, total_tagihan) > 0:
+            raise ValidationError(
+                _(
+                    "Total pembayaran berhasil untuk pesanan %(name)s melebihi tagihannya.",
+                    name=pesanan.name,
+                )
+            )
+        return mata_uang.round(total_tagihan - total_dibayar)
+
+    @api.model
+    def catatTunai(self, pesanan, nominal=None):
+        pesanan.ensure_one()
+        if pesanan.x_status_bayar != "belum_lunas":
+            raise ValidationError(
+                _(
+                    "Pembayaran pesanan %(name)s tidak dapat dicatat karena sudah lunas.",
+                    name=pesanan.name,
+                )
+            )
+
+        mata_uang = pesanan.currency_id
+        sisa_tagihan = self._hitung_sisa_tagihan(pesanan)
+        if mata_uang.is_zero(sisa_tagihan):
+            raise ValidationError(
+                _("Pesanan %(name)s tidak memiliki sisa tagihan.", name=pesanan.name)
+            )
+        if nominal is None:
+            nominal = sisa_tagihan
+        elif isinstance(nominal, bool):
+            raise ValidationError(_("Nominal pembayaran tunai tidak valid."))
+        else:
+            try:
+                nominal = float(nominal)
+            except (TypeError, ValueError, OverflowError):
+                raise ValidationError(_("Nominal pembayaran tunai tidak valid."))
+
+        if not math.isfinite(nominal):
+            raise ValidationError(_("Nominal pembayaran tunai tidak valid."))
+        nominal = mata_uang.round(nominal)
+        if mata_uang.is_zero(nominal):
+            raise ValidationError(_("Nominal pembayaran tunai harus lebih dari nol."))
+        if mata_uang.compare_amounts(nominal, sisa_tagihan) != 0:
+            raise ValidationError(
+                _(
+                    "Nominal pembayaran tunai harus sama dengan sisa tagihan pesanan %(name)s.",
+                    name=pesanan.name,
+                )
+            )
+
+        pembayaran = self.create(
+            {
+                "x_id_pesanan": pesanan.id,
+                "x_metode": "tunai",
+                "x_nominal": nominal,
+                "x_mata_uang_id": pesanan.currency_id.id,
+                "x_status": "berhasil",
+                "x_waktu": fields.Datetime.now(),
+            }
+        )
+        pesanan.write({"x_status_bayar": "lunas"})
+        return pembayaran
