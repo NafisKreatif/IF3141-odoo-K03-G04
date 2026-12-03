@@ -1,0 +1,4 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <function model="sale.order" name="_konfigurasi_mata_uang_rupiah"/>
+</odoo>
