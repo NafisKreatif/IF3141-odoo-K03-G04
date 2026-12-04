@@ -562,6 +562,7 @@ class KasusKomplain(models.Model):
         ],
         string="Status Komplain",
         default="baru",
+        tracking=True,
     )
     x_id_pesanan = fields.Many2one(
         "sale.order",
@@ -569,7 +570,9 @@ class KasusKomplain(models.Model):
         ondelete="set null",
         index=True,
     )
-    x_id_pic_komplain = fields.Many2one("hr.employee", string="PIC Komplain")
+    x_id_pic_komplain = fields.Many2one(
+        "hr.employee", string="PIC Komplain", tracking=True
+    )
     x_id_pencatat = fields.Many2one("res.users", string="Pencatat")
     x_lampiran_ids = fields.Many2many(
         "ir.attachment",
@@ -587,7 +590,7 @@ class KasusKomplain(models.Model):
     x_tenggat_tanggapan = fields.Datetime(string="Tenggat Tanggapan")
     x_tenggat_selesai = fields.Datetime(string="Tenggat Selesai")
     x_hasil_penyelesaian = fields.Text(string="Hasil Penyelesaian")
-    x_terlambat = fields.Boolean(string="Terlambat")
+    x_terlambat = fields.Boolean(string="Terlambat", tracking=True)
     # Tetap True walau status sudah Selesai, agar rekap cuci ulang (FR-15)
     # tidak hilang setelah kasus ditutup.
     x_pernah_cuci_ulang = fields.Boolean(
