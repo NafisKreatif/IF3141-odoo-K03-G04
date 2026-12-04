@@ -135,6 +135,30 @@ class PesananPembelian(models.Model):
             )
         return super().write(vals)
 
+    def button_confirm(self):
+        # Berlaku juga untuk tombol Confirm Order bawaan Odoo.
+        for po in self:
+            if po.state in ("purchase", "done"):
+                raise UserError(_("PO %(nomor)s sudah dipesan.", nomor=po.name))
+            if not po.x_id_cabang:
+                raise UserError(
+                    _("Pilih cabang tujuan untuk PO %(nomor)s.", nomor=po.name)
+                )
+            item = po.order_line.filtered(lambda l: not l.display_type)
+            if not item:
+                raise UserError(
+                    _("PO %(nomor)s belum memiliki item.", nomor=po.name)
+                )
+            if any(l.product_qty <= 0 for l in item):
+                raise UserError(
+                    _("Jumlah semua item PO %(nomor)s harus lebih dari nol.", nomor=po.name)
+                )
+        return super(PesananPembelian, self.sudo()).button_confirm()
+
+    def konfirmasiPO(self):
+        self.button_confirm()
+        return True
+
     @api.model
     def buatPO(self, cabang, supplier, baris, tanggal=None):
         # baris: daftar (produk, jumlah, harga); harga None = harga acuan bahan.
@@ -152,9 +176,6 @@ class PesananPembelian(models.Model):
         if tanggal:
             vals["date_order"] = tanggal
         return self.create(vals)
-
-    def konfirmasiPO(self):
-        pass
 
     def terimaBarang(self):
         pass
