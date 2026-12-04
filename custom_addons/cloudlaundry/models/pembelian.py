@@ -3,7 +3,7 @@ from datetime import datetime, time, timedelta
 import pytz
 
 from odoo import _, api, fields, models
-from odoo.exceptions import UserError, ValidationError
+from odoo.exceptions import AccessError, UserError, ValidationError
 
 from .master_data import zona_waktu
 
@@ -141,8 +141,41 @@ class PesananPembelian(models.Model):
             )
         return super().write(vals)
 
+    def _punya_peran_pusat(self):
+        user = self.env.user
+        return (
+            self.env.su
+            or user.has_group("cloudlaundry.group_cloudlaundry_finance")
+            or user.has_group("cloudlaundry.group_cloudlaundry_admin_sistem")
+            or user.has_group("base.group_system")
+        )
+
+    def _cek_hak_pesan(self):
+        # Memesan ke supplier = tugas Finance (atau administrator sistem).
+        if not self._punya_peran_pusat():
+            raise AccessError(_("Hanya Finance yang dapat memesan ke supplier."))
+
+    def _cek_hak_terima(self):
+        # Finance dan administrator sistem semua cabang; Kepala Store hanya
+        # cabangnya sendiri.
+        if self._punya_peran_pusat():
+            return
+        user = self.env.user
+        if user.has_group("cloudlaundry.group_cloudlaundry_kepala_store"):
+            karyawan = (
+                self.env["hr.employee"].sudo().search([("user_id", "=", user.id)], limit=1)
+            )
+            for po in self:
+                if po.x_id_cabang != karyawan.x_id_cabang:
+                    raise AccessError(
+                        _("Kepala Store hanya dapat menerima barang untuk cabangnya sendiri.")
+                    )
+            return
+        raise AccessError(_("Anda tidak berwenang menerima barang pembelian."))
+
     def button_confirm(self):
         # Berlaku juga untuk tombol Confirm Order bawaan Odoo.
+        self._cek_hak_pesan()
         for po in self:
             if po.state in ("purchase", "done"):
                 raise UserError(_("PO %(nomor)s sudah dipesan.", nomor=po.name))
@@ -185,6 +218,7 @@ class PesananPembelian(models.Model):
 
     def terimaBarang(self):
         # Menerima seluruh barang PO: stok bertambah di lokasi stok cabang tujuan.
+        self._cek_hak_terima()
         for po in self:
             if po.state not in ("purchase", "done"):
                 raise UserError(_("PO %(nomor)s belum dipesan.", nomor=po.name))
