@@ -1,5 +1,5 @@
 from odoo import _, api, fields, models, tools
-from odoo.exceptions import UserError, ValidationError
+from odoo.exceptions import AccessError, UserError, ValidationError
 from odoo.tools import float_is_zero
 
 from .master_data import hari_ini_lokal
@@ -123,11 +123,36 @@ class PenyesuaianStok(models.Model):
     x_tanggal_penyesuaian = fields.Date(string="Tanggal Penyesuaian")
 
     @api.model
+    def _cek_hak_catat(self, cabang):
+        # Finance dan administrator sistem boleh semua cabang; Kepala Store
+        # hanya cabangnya sendiri; peran lain tidak boleh menyesuaikan stok.
+        if self.env.su:
+            return
+        user = self.env.user
+        if user.has_group("cloudlaundry.group_cloudlaundry_finance") or user.has_group(
+            "cloudlaundry.group_cloudlaundry_admin_sistem"
+        ) or user.has_group("base.group_system"):
+            return
+        if user.has_group("cloudlaundry.group_cloudlaundry_kepala_store"):
+            karyawan = (
+                self.env["hr.employee"]
+                .sudo()
+                .search([("user_id", "=", user.id)], limit=1)
+            )
+            if karyawan.x_id_cabang == cabang:
+                return
+            raise AccessError(
+                _("Kepala Store hanya dapat mencatat hitung fisik untuk cabangnya sendiri.")
+            )
+        raise AccessError(_("Anda tidak berwenang mencatat hitung fisik stok."))
+
+    @api.model
     def catatHitungFisik(
         self, cabang, produk, stok_fisik, jenis, pemeriksa=None, tanggal=None
     ):
         # Mengembalikan gerakan stok penyesuaian; kosong bila stok fisik sama
         # dengan stok sistem (tidak ada yang perlu disesuaikan).
+        self._cek_hak_catat(cabang)
         if jenis not in ("mingguan", "bulanan"):
             raise UserError(_("Jenis penyesuaian harus mingguan atau bulanan."))
         if stok_fisik < 0:
