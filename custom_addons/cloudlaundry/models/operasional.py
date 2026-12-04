@@ -710,7 +710,35 @@ class KasusKomplain(models.Model):
                 )
         self.cekTerlambat()
         self.write({"x_status_komplain": status_baru})
+        if status_baru == "cuci_ulang":
+            self._kembalikan_pesanan_ke_dicuci()
         return True
+
+    def _kembalikan_pesanan_ke_dicuci(self):
+        # Pesanan yang sudah Selesai kembali ke tahap Dicuci lewat aksi cuci
+        # ulang milik pesanan (urutan tahap dan riwayat tahap tetap terjaga).
+        for kasus in self:
+            pesanan = kasus.x_id_pesanan.sudo()
+            if pesanan.x_tahap == "selesai":
+                pesanan.action_cuci_ulang()
+                pesanan.message_post(
+                    body=_(
+                        "Pesanan dikembalikan ke tahap Dicuci karena kasus "
+                        "komplain %(nomor)s berstatus Cuci Ulang.",
+                        nomor=kasus.name,
+                    )
+                )
+            else:
+                kasus.message_post(
+                    body=_(
+                        "Pesanan %(pesanan)s sedang berada di tahap %(tahap)s, "
+                        "jadi tahapnya tidak diubah.",
+                        pesanan=pesanan.name,
+                        tahap=dict(pesanan._fields["x_tahap"].selection).get(
+                            pesanan.x_tahap, pesanan.x_tahap
+                        ),
+                    )
+                )
 
     def action_tanggapi(self):
         return self.perbaruiStatus("ditanggapi")
