@@ -33,8 +33,12 @@
               sequence="70" groups="cloudlaundry.group_cloudlaundry_admin,cloudlaundry.group_cloudlaundry_kepala_store,cloudlaundry.group_cloudlaundry_area_manager"/>
 
     <menuitem id="menu_cloudlaundry_stock" name="Stok Bahan"
+              parent="menu_cloudlaundry_root" action="action_cloudlaundry_stok_cabang"
+              sequence="80" groups="cloudlaundry.group_cloudlaundry_owner,cloudlaundry.group_cloudlaundry_area_manager,cloudlaundry.group_cloudlaundry_kepala_store,cloudlaundry.group_cloudlaundry_finance"/>
+
+    <menuitem id="menu_cloudlaundry_materials" name="Data Bahan"
               parent="menu_cloudlaundry_root" action="action_cloudlaundry_materials"
-              sequence="80" groups="cloudlaundry.group_cloudlaundry_kepala_store,cloudlaundry.group_cloudlaundry_finance"/>
+              sequence="82" groups="cloudlaundry.group_cloudlaundry_kepala_store,cloudlaundry.group_cloudlaundry_finance"/>
 
     <menuitem id="menu_cloudlaundry_stock_adjustments" name="Penyesuaian Stok"
               parent="menu_cloudlaundry_root" action="action_cloudlaundry_stock_adjustments"

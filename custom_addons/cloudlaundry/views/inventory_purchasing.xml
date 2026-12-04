@@ -34,13 +34,25 @@
                             <field name="qty_available" readonly="1"/>
                         </group>
                     </group>
+                    <notebook>
+                        <page string="Saldo per Cabang" name="saldo_cabang">
+                            <field name="x_stok_cabang_ids" readonly="1" nolabel="1">
+                                <tree string="Saldo per Cabang">
+                                    <field name="x_id_cabang"/>
+                                    <field name="x_saldo"/>
+                                    <field name="x_id_satuan"/>
+                                    <field name="x_stok_minimum"/>
+                                </tree>
+                            </field>
+                        </page>
+                    </notebook>
                 </sheet>
             </form>
         </field>
     </record>
 
     <record id="action_cloudlaundry_materials" model="ir.actions.act_window">
-        <field name="name">Stok Bahan</field>
+        <field name="name">Data Bahan</field>
         <field name="res_model">product.template</field>
         <field name="view_mode">tree,form</field>
         <field name="view_id" ref="view_cloudlaundry_material_tree"/>
@@ -116,5 +128,49 @@
         <field name="view_id" ref="view_cloudlaundry_supplier_tree"/>
         <field name="domain">[('supplier_rank', '&gt;', 0)]</field>
         <field name="context">{'default_supplier_rank': 1}</field>
+    </record>
+
+    <!-- Stok bahan per cabang (FR-16). -->
+    <record id="view_cloudlaundry_stock_branch_tree" model="ir.ui.view">
+        <field name="name">cloudlaundry.stok_cabang.tree</field>
+        <field name="model">cloudlaundry.stok_cabang</field>
+        <field name="arch" type="xml">
+            <tree string="Stok Bahan per Cabang" create="0" edit="0" delete="0">
+                <field name="x_id_cabang"/>
+                <field name="x_id_bahan"/>
+                <field name="x_kritis"/>
+                <field name="x_saldo"/>
+                <field name="x_id_satuan"/>
+                <field name="x_stok_minimum"/>
+            </tree>
+        </field>
+    </record>
+
+    <record id="view_cloudlaundry_stock_branch_search" model="ir.ui.view">
+        <field name="name">cloudlaundry.stok_cabang.search</field>
+        <field name="model">cloudlaundry.stok_cabang</field>
+        <field name="arch" type="xml">
+            <search string="Stok Bahan per Cabang">
+                <field name="x_id_bahan"/>
+                <field name="x_id_cabang"/>
+                <filter string="Bahan Kritis" name="kritis"
+                        domain="[('x_kritis', '=', True)]"/>
+                <group expand="0" string="Kelompokkan">
+                    <filter string="Cabang" name="grup_cabang"
+                            context="{'group_by': 'x_id_cabang'}"/>
+                    <filter string="Bahan" name="grup_bahan"
+                            context="{'group_by': 'x_id_bahan'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <record id="action_cloudlaundry_stok_cabang" model="ir.actions.act_window">
+        <field name="name">Stok Bahan per Cabang</field>
+        <field name="res_model">cloudlaundry.stok_cabang</field>
+        <field name="view_mode">tree</field>
+        <field name="view_id" ref="view_cloudlaundry_stock_branch_tree"/>
+        <field name="search_view_id" ref="view_cloudlaundry_stock_branch_search"/>
+        <field name="context">{'search_default_grup_cabang': 1}</field>
     </record>
 </odoo>
