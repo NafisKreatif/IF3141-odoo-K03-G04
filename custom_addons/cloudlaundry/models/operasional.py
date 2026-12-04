@@ -1,5 +1,6 @@
 import csv
 import io
+from datetime import timedelta
 
 from odoo import _, api, fields, models, tools
 from odoo.exceptions import UserError, ValidationError
@@ -11,6 +12,23 @@ TRANSISI_STATUS_TUGAS = {
     "dikerjakan": "belum_mulai",
     "selesai": "dikerjakan",
 }
+
+
+# Tenggat kasus komplain dihitung dari waktu dicatat (FR-14).
+TENGGAT_TANGGAPAN = timedelta(hours=24)
+TENGGAT_SELESAI = timedelta(hours=72)
+
+# Urutan status kasus: baru -> ditanggapi -> dalam_penanganan ->
+# (cuci_ulang) -> selesai. Kunci = status tujuan, nilai = status asal yang sah.
+TRANSISI_STATUS_KOMPLAIN = {
+    "ditanggapi": ("baru",),
+    "dalam_penanganan": ("ditanggapi",),
+    "cuci_ulang": ("dalam_penanganan",),
+    "selesai": ("dalam_penanganan", "cuci_ulang"),
+}
+
+# Nilai nama yang dianggap "belum bernomor" pada kasus komplain baru.
+NAMA_KASUS_SEMENTARA = ("/", "Baru")
 
 
 class Tugas(models.Model):
@@ -544,6 +562,8 @@ class KasusKomplain(models.Model):
         ],
         string="Status Komplain",
         default="baru",
+        tracking=True,
+        group_expand="_expand_x_status_komplain",
     )
     x_id_pesanan = fields.Many2one(
         "sale.order",
@@ -551,7 +571,9 @@ class KasusKomplain(models.Model):
         ondelete="set null",
         index=True,
     )
-    x_id_pic_komplain = fields.Many2one("hr.employee", string="PIC Komplain")
+    x_id_pic_komplain = fields.Many2one(
+        "hr.employee", string="PIC Komplain", tracking=True
+    )
     x_id_pencatat = fields.Many2one("res.users", string="Pencatat")
     x_lampiran_ids = fields.Many2many(
         "ir.attachment",
@@ -560,20 +582,72 @@ class KasusKomplain(models.Model):
         "attachment_id",
         string="Lampiran Komplain",
     )
+    x_foto_pesanan_ids = fields.One2many(
+        related="x_id_pesanan.x_foto_barang_ids",
+        string="Foto Barang Pesanan",
+        readonly=True,
+    )
     x_waktu_dicatat = fields.Datetime(string="Waktu Dicatat")
     x_tenggat_tanggapan = fields.Datetime(string="Tenggat Tanggapan")
     x_tenggat_selesai = fields.Datetime(string="Tenggat Selesai")
     x_hasil_penyelesaian = fields.Text(string="Hasil Penyelesaian")
-    x_terlambat = fields.Boolean(string="Terlambat")
+    x_terlambat = fields.Boolean(string="Terlambat", tracking=True)
     # Tetap True walau status sudah Selesai, agar rekap cuci ulang (FR-15)
     # tidak hilang setelah kasus ditutup.
     x_pernah_cuci_ulang = fields.Boolean(
         string="Pernah Cuci Ulang", readonly=True, copy=False
     )
 
+    def _expand_x_status_komplain(self, values, domain, order):
+        # Kolom kanban untuk kelima status selalu tampil walau kosong.
+        return [kunci for kunci, _label in self._fields["x_status_komplain"].selection]
+
+    @api.model
+    def _nomor_kasus_baru(self):
+        # Nomor diambil dari sequence tahunan. Nomor yang sudah dipakai (mis.
+        # data demo KMP-2026-001 s.d. 006) dilewati agar nomor kasus tetap unik.
+        urutan = self.env["ir.sequence"].sudo()
+        tugas = self.env["project.task"].sudo().with_context(active_test=False)
+        tanggal = hari_ini_lokal(self.env)
+        while True:
+            nomor = urutan.next_by_code(
+                "cloudlaundry.komplain", sequence_date=tanggal
+            )
+            if not nomor:
+                raise UserError(
+                    _("Urutan nomor kasus komplain belum terpasang.")
+                )
+            if not tugas.search_count([("name", "=", nomor)]):
+                return nomor
+
+    @api.model
+    def _hitung_tenggat(self, waktu_dicatat):
+        waktu = fields.Datetime.to_datetime(waktu_dicatat)
+        return waktu + TENGGAT_TANGGAPAN, waktu + TENGGAT_SELESAI
+
     @api.model_create_multi
     def create(self, vals_list):
+        jenis_bawaan = self.env.context.get("default_x_jenis_cloudlaundry")
+        proyek = self.env.ref(
+            "cloudlaundry.project_komplain", raise_if_not_found=False
+        )
         for vals in vals_list:
+            jenis = vals.get("x_jenis_cloudlaundry", jenis_bawaan)
+            if jenis == "komplain":
+                nama = vals.get("name")
+                if not nama or nama in NAMA_KASUS_SEMENTARA:
+                    vals["name"] = self._nomor_kasus_baru()
+                if not vals.get("x_waktu_dicatat"):
+                    vals["x_waktu_dicatat"] = fields.Datetime.now()
+                if not vals.get("x_id_pencatat"):
+                    vals["x_id_pencatat"] = self.env.uid
+                if proyek and not vals.get("project_id"):
+                    vals["project_id"] = proyek.id
+                tanggapan, selesai = self._hitung_tenggat(vals["x_waktu_dicatat"])
+                if not vals.get("x_tenggat_tanggapan"):
+                    vals["x_tenggat_tanggapan"] = tanggapan
+                if not vals.get("x_tenggat_selesai"):
+                    vals["x_tenggat_selesai"] = selesai
             if vals.get("x_status_komplain") == "cuci_ulang":
                 vals["x_pernah_cuci_ulang"] = True
         return super().create(vals_list)
@@ -583,17 +657,144 @@ class KasusKomplain(models.Model):
             vals = dict(vals, x_pernah_cuci_ulang=True)
         return super().write(vals)
 
-    def buatKasus(self):
-        pass
+    @api.constrains("x_jenis_cloudlaundry", "x_id_pesanan")
+    def _check_pesanan_komplain(self):
+        for kasus in self:
+            if kasus.x_jenis_cloudlaundry == "komplain" and not kasus.x_id_pesanan:
+                raise ValidationError(
+                    _(
+                        "Kasus komplain %(nomor)s harus ditautkan ke pesanan.",
+                        nomor=kasus.name,
+                    )
+                )
 
-    def tetapkanPIC(self):
-        pass
+    @api.model
+    def buatKasus(self, vals):
+        return self.create(dict(vals, x_jenis_cloudlaundry="komplain"))
 
-    def perbaruiStatus(self):
-        pass
+    def tetapkanPIC(self, karyawan=None):
+        if not karyawan:
+            raise UserError(_("Pilih karyawan yang menjadi PIC komplain."))
+        for kasus in self:
+            if kasus.x_status_komplain == "selesai":
+                raise UserError(
+                    _(
+                        "Kasus %(nomor)s sudah selesai, PIC tidak dapat diubah.",
+                        nomor=kasus.name,
+                    )
+                )
+        self.write({"x_id_pic_komplain": karyawan.id})
+        return True
+
+    def perbaruiStatus(self, status_baru=None):
+        label = dict(self._fields["x_status_komplain"].selection)
+        if status_baru not in label:
+            raise UserError(_("Status komplain tidak valid."))
+        for kasus in self:
+            if kasus.x_status_komplain not in TRANSISI_STATUS_KOMPLAIN.get(
+                status_baru, ()
+            ):
+                raise UserError(
+                    _(
+                        "Kasus %(nomor)s tidak dapat diubah dari %(dari)s ke %(ke)s.",
+                        nomor=kasus.name,
+                        dari=label.get(kasus.x_status_komplain),
+                        ke=label[status_baru],
+                    )
+                )
+            if not kasus.x_id_pic_komplain:
+                raise UserError(
+                    _("Tetapkan PIC sebelum memproses kasus %(nomor)s.", nomor=kasus.name)
+                )
+            if status_baru == "selesai" and not (kasus.x_hasil_penyelesaian or "").strip():
+                raise UserError(
+                    _(
+                        "Isi hasil penyelesaian sebelum kasus %(nomor)s diselesaikan.",
+                        nomor=kasus.name,
+                    )
+                )
+        self.cekTerlambat()
+        self.write({"x_status_komplain": status_baru})
+        if status_baru == "cuci_ulang":
+            self._kembalikan_pesanan_ke_dicuci()
+        return True
+
+    def _kembalikan_pesanan_ke_dicuci(self):
+        # Pesanan yang sudah Selesai kembali ke tahap Dicuci lewat aksi cuci
+        # ulang milik pesanan (urutan tahap dan riwayat tahap tetap terjaga).
+        for kasus in self:
+            pesanan = kasus.x_id_pesanan.sudo()
+            if pesanan.x_tahap == "selesai":
+                pesanan.action_cuci_ulang()
+                pesanan.message_post(
+                    body=_(
+                        "Pesanan dikembalikan ke tahap Dicuci karena kasus "
+                        "komplain %(nomor)s berstatus Cuci Ulang.",
+                        nomor=kasus.name,
+                    )
+                )
+            else:
+                kasus.message_post(
+                    body=_(
+                        "Pesanan %(pesanan)s sedang berada di tahap %(tahap)s, "
+                        "jadi tahapnya tidak diubah.",
+                        pesanan=pesanan.name,
+                        tahap=dict(pesanan._fields["x_tahap"].selection).get(
+                            pesanan.x_tahap, pesanan.x_tahap
+                        ),
+                    )
+                )
+
+    def action_tanggapi(self):
+        return self.perbaruiStatus("ditanggapi")
+
+    def action_tangani(self):
+        return self.perbaruiStatus("dalam_penanganan")
+
+    def action_cuci_ulang(self):
+        return self.perbaruiStatus("cuci_ulang")
+
+    def action_selesaikan(self):
+        return self.perbaruiStatus("selesai")
+
+    def _terlambat_pada(self, waktu):
+        # Terlambat bila belum ditanggapi melewati tenggat tanggapan, atau
+        # belum selesai melewati tenggat penyelesaian.
+        self.ensure_one()
+        if (
+            self.x_status_komplain == "baru"
+            and self.x_tenggat_tanggapan
+            and waktu > self.x_tenggat_tanggapan
+        ):
+            return True
+        return bool(
+            self.x_status_komplain != "selesai"
+            and self.x_tenggat_selesai
+            and waktu > self.x_tenggat_selesai
+        )
 
     def cekTerlambat(self):
-        pass
+        # Penanda bersifat tetap: sekali True tidak kembali False walau kasus
+        # kemudian ditanggapi atau diselesaikan, agar rekap tidak hilang.
+        sekarang = fields.Datetime.now()
+        terlambat = self.filtered(
+            lambda k: k.x_jenis_cloudlaundry == "komplain"
+            and (k.x_terlambat or k._terlambat_pada(sekarang))
+        )
+        baru_terlambat = terlambat.filtered(lambda k: not k.x_terlambat)
+        if baru_terlambat:
+            baru_terlambat.write({"x_terlambat": True})
+        return terlambat
+
+    @api.model
+    def cron_cek_terlambat(self):
+        self.search(
+            [
+                ("x_jenis_cloudlaundry", "=", "komplain"),
+                ("x_terlambat", "=", False),
+                ("x_status_komplain", "!=", "selesai"),
+            ]
+        ).cekTerlambat()
 
     def rekapKomplain(self):
         pass

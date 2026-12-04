@@ -89,7 +89,7 @@
             <field name="list_price">7000</field>
             <field name="x_jenis_layanan">reguler</field>
             <field name="x_satuan_harga">kg</field>
-            <field name="x_durasi_jam">72</field>
+            <field name="x_durasi_jam">48</field>
         </record>
         <record id="layanan_express_kg" model="product.template">
             <field name="name">Cuci Express per Kg</field>
@@ -109,7 +109,7 @@
             <field name="list_price">18000</field>
             <field name="x_jenis_layanan">kilat</field>
             <field name="x_satuan_harga">kg</field>
-            <field name="x_durasi_jam">4</field>
+            <field name="x_durasi_jam">6</field>
         </record>
         <record id="layanan_setrika_pcs" model="product.template">
             <field name="name">Setrika per Pcs</field>
@@ -752,7 +752,7 @@
         <!-- Kasus komplain -->
         <record id="komplain_01" model="project.task">
             <field name="name">KMP-2026-001</field>
-            <field name="project_id" ref="project_operasional"/>
+            <field name="project_id" ref="project_komplain"/>
             <field name="description">Noda pada kemeja belum hilang setelah pencucian.</field>
             <field name="x_jenis_cloudlaundry">komplain</field>
             <field name="x_id_cabang" ref="cabang_ciumbuleuit"/>
@@ -760,14 +760,14 @@
             <field name="x_id_pic_komplain" ref="karyawan_01"/>
             <field name="x_id_pencatat" ref="base.user_admin"/>
             <field name="x_status_komplain">baru</field>
-            <field name="x_waktu_dicatat">2026-11-13 09:00:00</field>
-            <field name="x_tenggat_tanggapan">2026-11-13 12:00:00</field>
-            <field name="x_tenggat_selesai">2026-11-14 09:00:00</field>
+            <field name="x_waktu_dicatat" eval="(DateTime.now() - timedelta(hours=2)).strftime('%Y-%m-%d %H:%M:%S')"/>
+            <field name="x_tenggat_tanggapan" eval="(DateTime.now() - timedelta(hours=2) + timedelta(hours=24)).strftime('%Y-%m-%d %H:%M:%S')"/>
+            <field name="x_tenggat_selesai" eval="(DateTime.now() - timedelta(hours=2) + timedelta(hours=72)).strftime('%Y-%m-%d %H:%M:%S')"/>
             <field name="x_terlambat" eval="False"/>
         </record>
         <record id="komplain_02" model="project.task">
             <field name="name">KMP-2026-002</field>
-            <field name="project_id" ref="project_operasional"/>
+            <field name="project_id" ref="project_komplain"/>
             <field name="description">Pelanggan menerima jumlah pakaian kurang satu potong.</field>
             <field name="x_jenis_cloudlaundry">komplain</field>
             <field name="x_id_cabang" ref="cabang_cihampelas"/>
@@ -775,14 +775,14 @@
             <field name="x_id_pic_komplain" ref="karyawan_02"/>
             <field name="x_id_pencatat" ref="base.user_admin"/>
             <field name="x_status_komplain">ditanggapi</field>
-            <field name="x_waktu_dicatat">2026-11-13 09:30:00</field>
-            <field name="x_tenggat_tanggapan">2026-11-13 12:30:00</field>
-            <field name="x_tenggat_selesai">2026-11-14 09:30:00</field>
+            <field name="x_waktu_dicatat" eval="(DateTime.now() - timedelta(hours=10)).strftime('%Y-%m-%d %H:%M:%S')"/>
+            <field name="x_tenggat_tanggapan" eval="(DateTime.now() - timedelta(hours=10) + timedelta(hours=24)).strftime('%Y-%m-%d %H:%M:%S')"/>
+            <field name="x_tenggat_selesai" eval="(DateTime.now() - timedelta(hours=10) + timedelta(hours=72)).strftime('%Y-%m-%d %H:%M:%S')"/>
             <field name="x_terlambat" eval="False"/>
         </record>
         <record id="komplain_03" model="project.task">
             <field name="name">KMP-2026-003</field>
-            <field name="project_id" ref="project_operasional"/>
+            <field name="project_id" ref="project_komplain"/>
             <field name="description">Pelanggan meminta pencucian ulang karena aroma pewangi kurang kuat.</field>
             <field name="x_jenis_cloudlaundry">komplain</field>
             <field name="x_id_cabang" ref="cabang_dipatiukur"/>
@@ -790,14 +790,14 @@
             <field name="x_id_pic_komplain" ref="karyawan_03"/>
             <field name="x_id_pencatat" ref="base.user_admin"/>
             <field name="x_status_komplain">dalam_penanganan</field>
-            <field name="x_waktu_dicatat">2026-11-13 10:00:00</field>
-            <field name="x_tenggat_tanggapan">2026-11-13 13:00:00</field>
-            <field name="x_tenggat_selesai">2026-11-14 10:00:00</field>
-            <field name="x_terlambat" eval="False"/>
+            <field name="x_waktu_dicatat" eval="(DateTime.now() - timedelta(hours=80)).strftime('%Y-%m-%d %H:%M:%S')"/>
+            <field name="x_tenggat_tanggapan" eval="(DateTime.now() - timedelta(hours=80) + timedelta(hours=24)).strftime('%Y-%m-%d %H:%M:%S')"/>
+            <field name="x_tenggat_selesai" eval="(DateTime.now() - timedelta(hours=80) + timedelta(hours=72)).strftime('%Y-%m-%d %H:%M:%S')"/>
+            <field name="x_terlambat" eval="True"/>
         </record>
         <record id="komplain_04" model="project.task">
             <field name="name">KMP-2026-004</field>
-            <field name="project_id" ref="project_operasional"/>
+            <field name="project_id" ref="project_komplain"/>
             <field name="description">Kemasan pesanan rusak saat pelanggan menerimanya.</field>
             <field name="x_jenis_cloudlaundry">komplain</field>
             <field name="x_id_cabang" ref="cabang_sariasih"/>
@@ -805,14 +805,14 @@
             <field name="x_id_pic_komplain" ref="karyawan_04"/>
             <field name="x_id_pencatat" ref="base.user_admin"/>
             <field name="x_status_komplain">cuci_ulang</field>
-            <field name="x_waktu_dicatat">2026-11-13 10:30:00</field>
-            <field name="x_tenggat_tanggapan">2026-11-13 13:30:00</field>
-            <field name="x_tenggat_selesai">2026-11-14 10:30:00</field>
+            <field name="x_waktu_dicatat" eval="(DateTime.now() - timedelta(hours=20)).strftime('%Y-%m-%d %H:%M:%S')"/>
+            <field name="x_tenggat_tanggapan" eval="(DateTime.now() - timedelta(hours=20) + timedelta(hours=24)).strftime('%Y-%m-%d %H:%M:%S')"/>
+            <field name="x_tenggat_selesai" eval="(DateTime.now() - timedelta(hours=20) + timedelta(hours=72)).strftime('%Y-%m-%d %H:%M:%S')"/>
             <field name="x_terlambat" eval="False"/>
         </record>
         <record id="komplain_05" model="project.task">
             <field name="name">KMP-2026-005</field>
-            <field name="project_id" ref="project_operasional"/>
+            <field name="project_id" ref="project_komplain"/>
             <field name="description">Pelanggan meminta penyesuaian biaya layanan.</field>
             <field name="x_jenis_cloudlaundry">komplain</field>
             <field name="x_id_cabang" ref="cabang_maranatha"/>
@@ -821,8 +821,8 @@
             <field name="x_id_pencatat" ref="base.user_admin"/>
             <field name="x_status_komplain">selesai</field>
             <field name="x_waktu_dicatat">2026-11-13 11:00:00</field>
-            <field name="x_tenggat_tanggapan">2026-11-13 14:00:00</field>
-            <field name="x_tenggat_selesai">2026-11-14 11:00:00</field>
+            <field name="x_tenggat_tanggapan">2026-11-14 11:00:00</field>
+            <field name="x_tenggat_selesai">2026-11-16 11:00:00</field>
             <field name="x_hasil_penyelesaian">Biaya telah disesuaikan sesuai kesepakatan.</field>
             <field name="x_terlambat" eval="False"/>
         </record>
