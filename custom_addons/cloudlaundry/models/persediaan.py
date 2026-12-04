@@ -20,8 +20,15 @@ class Bahan(models.Model):
     def tambahBahan(self):
         pass
 
-    def aturStokMinimum(self):
-        pass
+    @api.constrains("x_stok_minimum")
+    def _check_stok_minimum(self):
+        for bahan in self:
+            if bahan.x_stok_minimum < 0:
+                raise ValidationError(_("Stok minimum tidak boleh negatif."))
+
+    def aturStokMinimum(self, nilai):
+        self.write({"x_stok_minimum": nilai})
+        return True
 
 
 class StokCabang(models.Model):
@@ -90,8 +97,15 @@ class StokCabang(models.Model):
             )
         return gerakan
 
-    def cekStokMinimum(self):
-        pass
+    @api.model
+    def cekStokMinimum(self, cabang=None):
+        # Bahan yang saldonya di bawah stok minimum, per cabang. Baris stok
+        # dibaca dari SQL view, jadi perubahan yang belum ditulis dipaksa dulu.
+        self.env.flush_all()
+        domain = [("x_di_bawah_minimum", "=", True)]
+        if cabang:
+            domain.append(("x_id_cabang", "=", cabang.id))
+        return self.env["cloudlaundry.stok_cabang"].search(domain)
 
 
 class PenyesuaianStok(models.Model):
@@ -325,6 +339,8 @@ class StokBahanCabang(models.Model):
     x_kritis = fields.Boolean(string="Bahan Kritis", readonly=True)
     x_saldo = fields.Float(string="Stok Sistem", readonly=True)
     x_stok_minimum = fields.Float(string="Stok Minimum", readonly=True)
+    x_di_bawah_minimum = fields.Boolean(string="Di Bawah Minimum", readonly=True)
+    x_kekurangan = fields.Float(string="Kekurangan", readonly=True)
 
     def init(self):
         tools.drop_view_if_exists(self.env.cr, self._table)
@@ -339,7 +355,13 @@ class StokBahanCabang(models.Model):
                     pt.uom_id AS x_id_satuan,
                     COALESCE(pt.x_kritis, FALSE) AS x_kritis,
                     COALESCE(SUM(q.quantity), 0) AS x_saldo,
-                    COALESCE(pt.x_stok_minimum, 0) AS x_stok_minimum
+                    COALESCE(pt.x_stok_minimum, 0) AS x_stok_minimum,
+                    COALESCE(SUM(q.quantity), 0) < COALESCE(pt.x_stok_minimum, 0)
+                        AS x_di_bawah_minimum,
+                    GREATEST(
+                        COALESCE(pt.x_stok_minimum, 0) - COALESCE(SUM(q.quantity), 0),
+                        0
+                    ) AS x_kekurangan
                 FROM stock_warehouse w
                 CROSS JOIN product_product pp
                 JOIN product_template pt ON pt.id = pp.product_tmpl_id
