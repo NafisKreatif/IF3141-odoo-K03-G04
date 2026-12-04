@@ -268,6 +268,34 @@
         </field>
     </record>
 
+    <record id="view_cloudlaundry_complaint_kanban" model="ir.ui.view">
+        <field name="name">cloudlaundry.complaint.kanban</field>
+        <field name="model">project.task</field>
+        <field name="arch" type="xml">
+            <!-- Kartu tidak bisa diseret: perpindahan status lewat tombol di form
+                 agar urutan status, PIC, dan hasil penyelesaian tervalidasi. -->
+            <kanban default_group_by="x_status_komplain" group_create="false"
+                    quick_create="false" records_draggable="false">
+                <field name="x_status_komplain"/>
+                <field name="x_terlambat"/>
+                <templates>
+                    <t t-name="kanban-box">
+                        <div class="oe_kanban_global_click">
+                            <strong><field name="name"/></strong>
+                            <div><field name="x_id_pesanan"/></div>
+                            <div class="text-muted"><field name="x_id_pic_komplain"/></div>
+                            <div class="text-muted">
+                                Tenggat: <field name="x_tenggat_selesai"/>
+                            </div>
+                            <div t-if="record.x_terlambat.raw_value"
+                                 class="badge text-bg-danger">Terlambat</div>
+                        </div>
+                    </t>
+                </templates>
+            </kanban>
+        </field>
+    </record>
+
     <record id="view_cloudlaundry_complaint_search" model="ir.ui.view">
         <field name="name">cloudlaundry.complaint.search</field>
         <field name="model">project.task</field>
@@ -285,6 +313,8 @@
                 <group expand="0" string="Kelompokkan">
                     <filter string="Status" name="grup_status"
                             context="{'group_by': 'x_status_komplain'}"/>
+                    <filter string="Cabang" name="grup_cabang"
+                            context="{'group_by': 'x_id_cabang'}"/>
                 </group>
             </search>
         </field>
@@ -354,7 +384,7 @@
     <record id="action_cloudlaundry_complaints" model="ir.actions.act_window">
         <field name="name">Kasus Komplain</field>
         <field name="res_model">project.task</field>
-        <field name="view_mode">tree,form</field>
+        <field name="view_mode">tree,kanban,form</field>
         <field name="view_id" ref="view_cloudlaundry_complaint_tree"/>
         <field name="search_view_id" ref="view_cloudlaundry_complaint_search"/>
         <field name="domain">[('x_jenis_cloudlaundry', '=', 'komplain'), ('x_id_pesanan', '!=', False)]</field>
@@ -365,6 +395,13 @@
         <field name="sequence" eval="1"/>
         <field name="view_mode">tree</field>
         <field name="view_id" ref="view_cloudlaundry_complaint_tree"/>
+        <field name="act_window_id" ref="action_cloudlaundry_complaints"/>
+    </record>
+
+    <record id="action_cloudlaundry_complaints_kanban" model="ir.actions.act_window.view">
+        <field name="sequence" eval="2"/>
+        <field name="view_mode">kanban</field>
+        <field name="view_id" ref="view_cloudlaundry_complaint_kanban"/>
         <field name="act_window_id" ref="action_cloudlaundry_complaints"/>
     </record>
 

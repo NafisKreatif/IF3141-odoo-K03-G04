@@ -563,6 +563,7 @@ class KasusKomplain(models.Model):
         string="Status Komplain",
         default="baru",
         tracking=True,
+        group_expand="_expand_x_status_komplain",
     )
     x_id_pesanan = fields.Many2one(
         "sale.order",
@@ -596,6 +597,10 @@ class KasusKomplain(models.Model):
     x_pernah_cuci_ulang = fields.Boolean(
         string="Pernah Cuci Ulang", readonly=True, copy=False
     )
+
+    def _expand_x_status_komplain(self, values, domain, order):
+        # Kolom kanban untuk kelima status selalu tampil walau kosong.
+        return [kunci for kunci, _label in self._fields["x_status_komplain"].selection]
 
     @api.model
     def _nomor_kasus_baru(self):
