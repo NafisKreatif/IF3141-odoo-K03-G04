@@ -13,6 +13,10 @@ TRANSISI_STATUS_TUGAS = {
 }
 
 
+# Nilai nama yang dianggap "belum bernomor" pada kasus komplain baru.
+NAMA_KASUS_SEMENTARA = ("/", "Baru")
+
+
 class Tugas(models.Model):
     _inherit = "project.task"
 
@@ -571,9 +575,37 @@ class KasusKomplain(models.Model):
         string="Pernah Cuci Ulang", readonly=True, copy=False
     )
 
+    @api.model
+    def _nomor_kasus_baru(self):
+        # Nomor diambil dari sequence tahunan. Nomor yang sudah dipakai (mis.
+        # data demo KMP-2026-001 s.d. 006) dilewati agar nomor kasus tetap unik.
+        urutan = self.env["ir.sequence"].sudo()
+        tugas = self.env["project.task"].sudo().with_context(active_test=False)
+        tanggal = hari_ini_lokal(self.env)
+        while True:
+            nomor = urutan.next_by_code(
+                "cloudlaundry.komplain", sequence_date=tanggal
+            )
+            if not nomor:
+                raise UserError(
+                    _("Urutan nomor kasus komplain belum terpasang.")
+                )
+            if not tugas.search_count([("name", "=", nomor)]):
+                return nomor
+
     @api.model_create_multi
     def create(self, vals_list):
+        jenis_bawaan = self.env.context.get("default_x_jenis_cloudlaundry")
         for vals in vals_list:
+            jenis = vals.get("x_jenis_cloudlaundry", jenis_bawaan)
+            if jenis == "komplain":
+                nama = vals.get("name")
+                if not nama or nama in NAMA_KASUS_SEMENTARA:
+                    vals["name"] = self._nomor_kasus_baru()
+                if not vals.get("x_waktu_dicatat"):
+                    vals["x_waktu_dicatat"] = fields.Datetime.now()
+                if not vals.get("x_id_pencatat"):
+                    vals["x_id_pencatat"] = self.env.uid
             if vals.get("x_status_komplain") == "cuci_ulang":
                 vals["x_pernah_cuci_ulang"] = True
         return super().create(vals_list)
