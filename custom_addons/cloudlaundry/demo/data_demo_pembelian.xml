@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- po_01 dipesan, po_02 dipesan lalu diterima (pewangi Cihampelas bertambah),
+         po_03 sampai po_05 tetap draf. Tiga PO deterjen dari dua supplier dengan harga
+         berbeda mengisi riwayat harga. PO deterjen Cihampelas baru dipesan, belum
+         diterima, jadi peringatan stok minimum di sana masih tampil. -->
+    <function model="purchase.order" name="muatPembelianDemo" eval="[
+        ['cloudlaundry.po_01'],
+        ['cloudlaundry.po_02'],
+        [
+            ('cloudlaundry.supplier_01', 'cloudlaundry.cabang_ciumbuleuit', 'cloudlaundry.bahan_deterjen', 20.0, 21000.0, '2026-10-06 03:00:00'),
+            ('cloudlaundry.supplier_01', 'cloudlaundry.cabang_ciumbuleuit', 'cloudlaundry.bahan_deterjen', 20.0, 22500.0, '2026-11-02 03:00:00'),
+            ('cloudlaundry.supplier_02', 'cloudlaundry.cabang_cihampelas', 'cloudlaundry.bahan_deterjen', 20.0, 21500.0, '2026-11-10 03:00:00'),
+        ],
+    ]"/>
+</odoo>

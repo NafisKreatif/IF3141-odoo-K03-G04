@@ -29,6 +29,7 @@
         "data/currency_rupiah.xml",
         "demo/data_demo.xml",
         "demo/data_demo_stok.xml",
+        "demo/data_demo_pembelian.xml",
     ],
     "application": True,
     "installable": True,

@@ -243,6 +243,27 @@ class PesananPembelian(models.Model):
         return True
 
     @api.model
+    def muatPembelianDemo(self, konfirmasi, diterima, tambahan):
+        # Memuat data demo pembelian. Hanya berjalan sekali, jadi upgrade modul
+        # tidak mengulang pemesanan dan penerimaan.
+        if self.sudo().search_count([("state", "in", ("purchase", "done"))]):
+            return False
+        ref = self.env.ref
+        for xml_id in konfirmasi + diterima:
+            ref(xml_id).konfirmasiPO()
+        for xml_id in diterima:
+            ref(xml_id).terimaBarang()
+        for xml_supplier, xml_cabang, xml_bahan, jumlah, harga, tanggal in tambahan:
+            po = self.buatPO(
+                ref(xml_cabang),
+                ref(xml_supplier),
+                [(ref(xml_bahan).product_variant_id, jumlah, harga)],
+                fields.Datetime.to_datetime(tanggal),
+            )
+            po.konfirmasiPO()
+        return True
+
+    @api.model
     def rekapPembelian(self, tanggal_awal, tanggal_akhir, cabang=None):
         # Rekap PO yang sudah dipesan per cabang dan supplier. Tanggal (date)
         # inklusif dan dihitung menurut zona waktu lokal.
