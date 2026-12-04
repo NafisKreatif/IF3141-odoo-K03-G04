@@ -18,6 +18,15 @@ TRANSISI_STATUS_TUGAS = {
 TENGGAT_TANGGAPAN = timedelta(hours=24)
 TENGGAT_SELESAI = timedelta(hours=72)
 
+# Urutan status kasus: baru -> ditanggapi -> dalam_penanganan ->
+# (cuci_ulang) -> selesai. Kunci = status tujuan, nilai = status asal yang sah.
+TRANSISI_STATUS_KOMPLAIN = {
+    "ditanggapi": ("baru",),
+    "dalam_penanganan": ("ditanggapi",),
+    "cuci_ulang": ("dalam_penanganan",),
+    "selesai": ("dalam_penanganan", "cuci_ulang"),
+}
+
 # Nilai nama yang dianggap "belum bernomor" pada kasus komplain baru.
 NAMA_KASUS_SEMENTARA = ("/", "Baru")
 
@@ -655,11 +664,61 @@ class KasusKomplain(models.Model):
     def buatKasus(self, vals):
         return self.create(dict(vals, x_jenis_cloudlaundry="komplain"))
 
-    def tetapkanPIC(self):
-        pass
+    def tetapkanPIC(self, karyawan=None):
+        if not karyawan:
+            raise UserError(_("Pilih karyawan yang menjadi PIC komplain."))
+        for kasus in self:
+            if kasus.x_status_komplain == "selesai":
+                raise UserError(
+                    _(
+                        "Kasus %(nomor)s sudah selesai, PIC tidak dapat diubah.",
+                        nomor=kasus.name,
+                    )
+                )
+        self.write({"x_id_pic_komplain": karyawan.id})
+        return True
 
-    def perbaruiStatus(self):
-        pass
+    def perbaruiStatus(self, status_baru=None):
+        label = dict(self._fields["x_status_komplain"].selection)
+        if status_baru not in label:
+            raise UserError(_("Status komplain tidak valid."))
+        for kasus in self:
+            if kasus.x_status_komplain not in TRANSISI_STATUS_KOMPLAIN.get(
+                status_baru, ()
+            ):
+                raise UserError(
+                    _(
+                        "Kasus %(nomor)s tidak dapat diubah dari %(dari)s ke %(ke)s.",
+                        nomor=kasus.name,
+                        dari=label.get(kasus.x_status_komplain),
+                        ke=label[status_baru],
+                    )
+                )
+            if not kasus.x_id_pic_komplain:
+                raise UserError(
+                    _("Tetapkan PIC sebelum memproses kasus %(nomor)s.", nomor=kasus.name)
+                )
+            if status_baru == "selesai" and not (kasus.x_hasil_penyelesaian or "").strip():
+                raise UserError(
+                    _(
+                        "Isi hasil penyelesaian sebelum kasus %(nomor)s diselesaikan.",
+                        nomor=kasus.name,
+                    )
+                )
+        self.write({"x_status_komplain": status_baru})
+        return True
+
+    def action_tanggapi(self):
+        return self.perbaruiStatus("ditanggapi")
+
+    def action_tangani(self):
+        return self.perbaruiStatus("dalam_penanganan")
+
+    def action_cuci_ulang(self):
+        return self.perbaruiStatus("cuci_ulang")
+
+    def action_selesaikan(self):
+        return self.perbaruiStatus("selesai")
 
     def cekTerlambat(self):
         pass

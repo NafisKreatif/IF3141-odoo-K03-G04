@@ -273,6 +273,19 @@
         <field name="model">project.task</field>
         <field name="arch" type="xml">
             <form string="Kasus Komplain">
+                <header>
+                    <button name="action_tanggapi" type="object" string="Tanggapi"
+                            class="btn-primary" invisible="x_status_komplain != 'baru'"/>
+                    <button name="action_tangani" type="object" string="Mulai Penanganan"
+                            class="btn-primary" invisible="x_status_komplain != 'ditanggapi'"/>
+                    <button name="action_cuci_ulang" type="object" string="Cuci Ulang"
+                            invisible="x_status_komplain != 'dalam_penanganan'"/>
+                    <button name="action_selesaikan" type="object" string="Selesaikan"
+                            class="btn-primary"
+                            invisible="x_status_komplain not in ('dalam_penanganan', 'cuci_ulang')"/>
+                    <field name="x_status_komplain" widget="statusbar"
+                           statusbar_visible="baru,ditanggapi,dalam_penanganan,cuci_ulang,selesai"/>
+                </header>
                 <sheet>
                     <div class="oe_title">
                         <label for="name" string="Nomor Kasus"/>
@@ -282,8 +295,7 @@
                         <group>
                             <field name="x_id_pesanan" required="1"/>
                             <field name="x_id_pencatat" readonly="1"/>
-                            <field name="x_id_pic_komplain"/>
-                            <field name="x_status_komplain"/>
+                            <field name="x_id_pic_komplain" readonly="x_status_komplain == 'selesai'"/>
                         </group>
                         <group>
                             <field name="x_waktu_dicatat" readonly="1"/>
