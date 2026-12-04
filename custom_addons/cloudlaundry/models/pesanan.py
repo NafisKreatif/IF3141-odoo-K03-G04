@@ -548,6 +548,15 @@ class Pesanan(models.Model):
         pass
 
 
+class TemplateBaganAkun(models.AbstractModel):
+    _inherit = "account.chart.template"
+
+    def try_loading(self, template_code, company, install_demo=True):
+        hasil = super().try_loading(template_code, company, install_demo=install_demo)
+        self.env["sale.order"]._konfigurasi_mata_uang_rupiah()
+        return hasil
+
+
 class DetailPesanan(models.Model):
     _inherit = "sale.order.line"
 
