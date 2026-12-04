@@ -201,6 +201,8 @@
                     </tree>
                 </field>
                 <footer>
+                    <button name="action_catat" type="object" string="Catat Hitung Fisik"
+                            class="btn-primary"/>
                     <button string="Tutup" class="btn-secondary" special="cancel"/>
                 </footer>
             </form>

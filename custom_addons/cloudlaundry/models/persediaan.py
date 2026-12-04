@@ -1,5 +1,6 @@
 from odoo import _, api, fields, models, tools
 from odoo.exceptions import UserError, ValidationError
+from odoo.tools import float_is_zero
 
 from .master_data import hari_ini_lokal
 
@@ -45,8 +46,49 @@ class StokCabang(models.Model):
         )
         return sum(quants.mapped("quantity"))
 
-    def perbaruiSaldo(self):
-        pass
+    @api.model
+    def _is_inventory_mode(self):
+        # Penyesuaian dari layar CloudLaundry berjalan untuk Kepala Store dan
+        # Finance yang bukan anggota grup Inventory Odoo. Penanda konteks ini
+        # hanya dipasang oleh perbaruiSaldo().
+        if self.env.context.get("cloudlaundry_hitung_fisik"):
+            return bool(self.env.context.get("inventory_mode"))
+        return super()._is_inventory_mode()
+
+    @api.model
+    def perbaruiSaldo(self, produk, cabang, stok_fisik):
+        # Menyamakan saldo cabang dengan hasil hitung fisik lewat penyesuaian
+        # inventori Odoo, sehingga saldo berubah dan gerakan stok tercatat.
+        Gerakan = self.env["stock.move"].sudo()
+        batas = Gerakan.search([], order="id desc", limit=1).id or 0
+        quant = (
+            self.sudo()
+            .with_context(inventory_mode=True, cloudlaundry_hitung_fisik=True)
+            .create(
+                {
+                    "product_id": produk.id,
+                    "location_id": cabang.lot_stock_id.id,
+                    "inventory_quantity": stok_fisik,
+                }
+            )
+        )
+        quant._apply_inventory()
+        gerakan = Gerakan.search(
+            [
+                ("id", ">", batas),
+                ("is_inventory", "=", True),
+                ("product_id", "=", produk.id),
+            ]
+        )
+        if not gerakan:
+            raise UserError(
+                _(
+                    "Penyesuaian stok %(bahan)s di %(cabang)s gagal dicatat.",
+                    bahan=produk.display_name,
+                    cabang=cabang.name,
+                )
+            )
+        return gerakan
 
     def cekStokMinimum(self):
         pass
@@ -66,8 +108,33 @@ class PenyesuaianStok(models.Model):
     x_selisih = fields.Float(string="Selisih")
     x_tanggal_penyesuaian = fields.Date(string="Tanggal Penyesuaian")
 
-    def catatHitungFisik(self):
-        pass
+    @api.model
+    def catatHitungFisik(
+        self, cabang, produk, stok_fisik, jenis, pemeriksa=None, tanggal=None
+    ):
+        # Mengembalikan gerakan stok penyesuaian; kosong bila stok fisik sama
+        # dengan stok sistem (tidak ada yang perlu disesuaikan).
+        if jenis not in ("mingguan", "bulanan"):
+            raise UserError(_("Jenis penyesuaian harus mingguan atau bulanan."))
+        if stok_fisik < 0:
+            raise ValidationError(_("Stok fisik tidak boleh negatif."))
+        sistem = self.env["stock.quant"].saldoCabang(produk, cabang)
+        selisih = self.hitungSelisih(sistem, stok_fisik)
+        if float_is_zero(selisih, precision_rounding=produk.uom_id.rounding):
+            return self.browse()
+        gerakan = self.env["stock.quant"].perbaruiSaldo(produk, cabang, stok_fisik)
+        gerakan.write(
+            {
+                "x_id_cabang": cabang.id,
+                "x_id_pemeriksa": pemeriksa.id if pemeriksa else False,
+                "x_jenis_penyesuaian": jenis,
+                "x_stok_sistem": sistem,
+                "x_stok_fisik": stok_fisik,
+                "x_selisih": selisih,
+                "x_tanggal_penyesuaian": tanggal or hari_ini_lokal(self.env),
+            }
+        )
+        return gerakan
 
     @api.model
     def hitungSelisih(self, stok_sistem, stok_fisik):
@@ -151,6 +218,47 @@ class HitungFisik(models.TransientModel):
     @api.onchange("x_id_cabang")
     def _onchange_x_id_cabang(self):
         self.x_baris_ids = self._baris_awal(self.x_id_cabang)
+
+    def action_catat(self):
+        self.ensure_one()
+        if not self.x_baris_ids:
+            raise UserError(_("Tidak ada bahan yang dihitung."))
+        Gerakan = self.env["stock.move"]
+        dicatat = Gerakan
+        for baris in self.x_baris_ids:
+            dicatat |= Gerakan.catatHitungFisik(
+                self.x_id_cabang,
+                baris.x_id_bahan,
+                baris.x_stok_fisik,
+                self.x_jenis,
+                self.x_id_pemeriksa,
+                self.x_tanggal,
+            )
+        if not dicatat:
+            return {
+                "type": "ir.actions.client",
+                "tag": "display_notification",
+                "params": {
+                    "title": _("Hitung fisik"),
+                    "message": _(
+                        "Stok fisik sama dengan stok sistem untuk semua bahan, "
+                        "tidak ada penyesuaian."
+                    ),
+                    "type": "info",
+                    "next": {"type": "ir.actions.act_window_close"},
+                },
+            }
+        return {
+            "type": "ir.actions.act_window",
+            "name": _("Penyesuaian Stok"),
+            "res_model": "stock.move",
+            "view_mode": "tree,form",
+            "views": [
+                (self.env.ref("cloudlaundry.view_cloudlaundry_stock_adjustment_tree").id, "tree"),
+                (False, "form"),
+            ],
+            "domain": [("id", "in", dicatat.ids)],
+        }
 
 
 class HitungFisikBaris(models.TransientModel):
