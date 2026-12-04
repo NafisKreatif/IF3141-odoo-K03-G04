@@ -760,9 +760,9 @@
             <field name="x_id_pic_komplain" ref="karyawan_01"/>
             <field name="x_id_pencatat" ref="base.user_admin"/>
             <field name="x_status_komplain">baru</field>
-            <field name="x_waktu_dicatat">2026-11-13 09:00:00</field>
-            <field name="x_tenggat_tanggapan">2026-11-13 12:00:00</field>
-            <field name="x_tenggat_selesai">2026-11-14 09:00:00</field>
+            <field name="x_waktu_dicatat" eval="(DateTime.now() - timedelta(hours=2)).strftime('%Y-%m-%d %H:%M:%S')"/>
+            <field name="x_tenggat_tanggapan" eval="(DateTime.now() - timedelta(hours=2) + timedelta(hours=24)).strftime('%Y-%m-%d %H:%M:%S')"/>
+            <field name="x_tenggat_selesai" eval="(DateTime.now() - timedelta(hours=2) + timedelta(hours=72)).strftime('%Y-%m-%d %H:%M:%S')"/>
             <field name="x_terlambat" eval="False"/>
         </record>
         <record id="komplain_02" model="project.task">
@@ -775,9 +775,9 @@
             <field name="x_id_pic_komplain" ref="karyawan_02"/>
             <field name="x_id_pencatat" ref="base.user_admin"/>
             <field name="x_status_komplain">ditanggapi</field>
-            <field name="x_waktu_dicatat">2026-11-13 09:30:00</field>
-            <field name="x_tenggat_tanggapan">2026-11-13 12:30:00</field>
-            <field name="x_tenggat_selesai">2026-11-14 09:30:00</field>
+            <field name="x_waktu_dicatat" eval="(DateTime.now() - timedelta(hours=10)).strftime('%Y-%m-%d %H:%M:%S')"/>
+            <field name="x_tenggat_tanggapan" eval="(DateTime.now() - timedelta(hours=10) + timedelta(hours=24)).strftime('%Y-%m-%d %H:%M:%S')"/>
+            <field name="x_tenggat_selesai" eval="(DateTime.now() - timedelta(hours=10) + timedelta(hours=72)).strftime('%Y-%m-%d %H:%M:%S')"/>
             <field name="x_terlambat" eval="False"/>
         </record>
         <record id="komplain_03" model="project.task">
@@ -790,10 +790,10 @@
             <field name="x_id_pic_komplain" ref="karyawan_03"/>
             <field name="x_id_pencatat" ref="base.user_admin"/>
             <field name="x_status_komplain">dalam_penanganan</field>
-            <field name="x_waktu_dicatat">2026-11-13 10:00:00</field>
-            <field name="x_tenggat_tanggapan">2026-11-13 13:00:00</field>
-            <field name="x_tenggat_selesai">2026-11-14 10:00:00</field>
-            <field name="x_terlambat" eval="False"/>
+            <field name="x_waktu_dicatat" eval="(DateTime.now() - timedelta(hours=80)).strftime('%Y-%m-%d %H:%M:%S')"/>
+            <field name="x_tenggat_tanggapan" eval="(DateTime.now() - timedelta(hours=80) + timedelta(hours=24)).strftime('%Y-%m-%d %H:%M:%S')"/>
+            <field name="x_tenggat_selesai" eval="(DateTime.now() - timedelta(hours=80) + timedelta(hours=72)).strftime('%Y-%m-%d %H:%M:%S')"/>
+            <field name="x_terlambat" eval="True"/>
         </record>
         <record id="komplain_04" model="project.task">
             <field name="name">KMP-2026-004</field>
@@ -805,9 +805,9 @@
             <field name="x_id_pic_komplain" ref="karyawan_04"/>
             <field name="x_id_pencatat" ref="base.user_admin"/>
             <field name="x_status_komplain">cuci_ulang</field>
-            <field name="x_waktu_dicatat">2026-11-13 10:30:00</field>
-            <field name="x_tenggat_tanggapan">2026-11-13 13:30:00</field>
-            <field name="x_tenggat_selesai">2026-11-14 10:30:00</field>
+            <field name="x_waktu_dicatat" eval="(DateTime.now() - timedelta(hours=20)).strftime('%Y-%m-%d %H:%M:%S')"/>
+            <field name="x_tenggat_tanggapan" eval="(DateTime.now() - timedelta(hours=20) + timedelta(hours=24)).strftime('%Y-%m-%d %H:%M:%S')"/>
+            <field name="x_tenggat_selesai" eval="(DateTime.now() - timedelta(hours=20) + timedelta(hours=72)).strftime('%Y-%m-%d %H:%M:%S')"/>
             <field name="x_terlambat" eval="False"/>
         </record>
         <record id="komplain_05" model="project.task">
@@ -821,8 +821,8 @@
             <field name="x_id_pencatat" ref="base.user_admin"/>
             <field name="x_status_komplain">selesai</field>
             <field name="x_waktu_dicatat">2026-11-13 11:00:00</field>
-            <field name="x_tenggat_tanggapan">2026-11-13 14:00:00</field>
-            <field name="x_tenggat_selesai">2026-11-14 11:00:00</field>
+            <field name="x_tenggat_tanggapan">2026-11-14 11:00:00</field>
+            <field name="x_tenggat_selesai">2026-11-16 11:00:00</field>
             <field name="x_hasil_penyelesaian">Biaya telah disesuaikan sesuai kesepakatan.</field>
             <field name="x_terlambat" eval="False"/>
         </record>
