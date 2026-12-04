@@ -178,7 +178,29 @@ class PesananPembelian(models.Model):
         return self.create(vals)
 
     def terimaBarang(self):
-        pass
+        # Menerima seluruh barang PO: stok bertambah di lokasi stok cabang tujuan.
+        for po in self:
+            if po.state not in ("purchase", "done"):
+                raise UserError(_("PO %(nomor)s belum dipesan.", nomor=po.name))
+            penerimaan = po.picking_ids.filtered(
+                lambda p: p.state not in ("done", "cancel")
+            )
+            if not penerimaan:
+                raise UserError(
+                    _("Tidak ada barang yang menunggu diterima untuk PO %(nomor)s.", nomor=po.name)
+                )
+            for picking in penerimaan.sudo():
+                for gerakan in picking.move_ids.filtered(
+                    lambda m: m.state not in ("done", "cancel")
+                ):
+                    gerakan.quantity = gerakan.product_uom_qty
+                    gerakan.picked = True
+                hasil = picking.button_validate()
+                if isinstance(hasil, dict) or picking.state != "done":
+                    raise UserError(
+                        _("Penerimaan %(nomor)s perlu dikonfirmasi manual di Inventory.", nomor=picking.name)
+                    )
+        return True
 
     def rekapPembelian(self):
         pass
