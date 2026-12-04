@@ -280,7 +280,7 @@
                     </div>
                     <group>
                         <group>
-                            <field name="x_id_pesanan"/>
+                            <field name="x_id_pesanan" required="1"/>
                             <field name="x_id_pencatat" readonly="1"/>
                             <field name="x_id_pic_komplain"/>
                             <field name="x_status_komplain"/>
@@ -297,6 +297,17 @@
                         <field name="x_lampiran_ids" widget="many2many_binary"/>
                         <field name="x_hasil_penyelesaian" placeholder="Hasil penanganan..."/>
                     </group>
+                    <notebook>
+                        <page string="Foto Barang" name="foto_barang">
+                            <field name="x_foto_pesanan_ids" readonly="1" nolabel="1">
+                                <tree string="Foto Barang Pesanan">
+                                    <field name="x_foto_preview" widget="image" options="{'size': [80, 80]}"/>
+                                    <field name="name" string="Nama Berkas"/>
+                                    <field name="create_date" string="Waktu Unggah"/>
+                                </tree>
+                            </field>
+                        </page>
+                    </notebook>
                 </sheet>
             </form>
         </field>

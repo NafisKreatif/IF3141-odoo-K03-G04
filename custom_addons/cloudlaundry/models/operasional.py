@@ -564,6 +564,11 @@ class KasusKomplain(models.Model):
         "attachment_id",
         string="Lampiran Komplain",
     )
+    x_foto_pesanan_ids = fields.One2many(
+        related="x_id_pesanan.x_foto_barang_ids",
+        string="Foto Barang Pesanan",
+        readonly=True,
+    )
     x_waktu_dicatat = fields.Datetime(string="Waktu Dicatat")
     x_tenggat_tanggapan = fields.Datetime(string="Tenggat Tanggapan")
     x_tenggat_selesai = fields.Datetime(string="Tenggat Selesai")
@@ -596,6 +601,9 @@ class KasusKomplain(models.Model):
     @api.model_create_multi
     def create(self, vals_list):
         jenis_bawaan = self.env.context.get("default_x_jenis_cloudlaundry")
+        proyek = self.env.ref(
+            "cloudlaundry.project_komplain", raise_if_not_found=False
+        )
         for vals in vals_list:
             jenis = vals.get("x_jenis_cloudlaundry", jenis_bawaan)
             if jenis == "komplain":
@@ -606,6 +614,8 @@ class KasusKomplain(models.Model):
                     vals["x_waktu_dicatat"] = fields.Datetime.now()
                 if not vals.get("x_id_pencatat"):
                     vals["x_id_pencatat"] = self.env.uid
+                if proyek and not vals.get("project_id"):
+                    vals["project_id"] = proyek.id
             if vals.get("x_status_komplain") == "cuci_ulang":
                 vals["x_pernah_cuci_ulang"] = True
         return super().create(vals_list)
@@ -615,8 +625,20 @@ class KasusKomplain(models.Model):
             vals = dict(vals, x_pernah_cuci_ulang=True)
         return super().write(vals)
 
-    def buatKasus(self):
-        pass
+    @api.constrains("x_jenis_cloudlaundry", "x_id_pesanan")
+    def _check_pesanan_komplain(self):
+        for kasus in self:
+            if kasus.x_jenis_cloudlaundry == "komplain" and not kasus.x_id_pesanan:
+                raise ValidationError(
+                    _(
+                        "Kasus komplain %(nomor)s harus ditautkan ke pesanan.",
+                        nomor=kasus.name,
+                    )
+                )
+
+    @api.model
+    def buatKasus(self, vals):
+        return self.create(dict(vals, x_jenis_cloudlaundry="komplain"))
 
     def tetapkanPIC(self):
         pass
