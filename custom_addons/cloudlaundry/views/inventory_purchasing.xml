@@ -173,4 +173,44 @@
         <field name="search_view_id" ref="view_cloudlaundry_stock_branch_search"/>
         <field name="context">{'search_default_grup_cabang': 1}</field>
     </record>
+
+    <!-- Pencatatan hitung fisik (FR-16). -->
+    <record id="view_cloudlaundry_hitung_fisik_form" model="ir.ui.view">
+        <field name="name">cloudlaundry.hitung_fisik.form</field>
+        <field name="model">cloudlaundry.hitung_fisik</field>
+        <field name="arch" type="xml">
+            <form string="Catat Hitung Fisik Stok Bahan">
+                <group>
+                    <group>
+                        <field name="x_id_cabang"/>
+                        <field name="x_jenis"/>
+                    </group>
+                    <group>
+                        <field name="x_tanggal"/>
+                        <field name="x_id_pemeriksa"/>
+                    </group>
+                </group>
+                <field name="x_baris_ids" nolabel="1">
+                    <tree editable="bottom" create="0" delete="0"
+                          decoration-warning="x_selisih != 0">
+                        <field name="x_id_bahan" readonly="1"/>
+                        <field name="x_id_satuan"/>
+                        <field name="x_stok_sistem"/>
+                        <field name="x_stok_fisik"/>
+                        <field name="x_selisih"/>
+                    </tree>
+                </field>
+                <footer>
+                    <button string="Tutup" class="btn-secondary" special="cancel"/>
+                </footer>
+            </form>
+        </field>
+    </record>
+
+    <record id="action_cloudlaundry_hitung_fisik" model="ir.actions.act_window">
+        <field name="name">Catat Hitung Fisik</field>
+        <field name="res_model">cloudlaundry.hitung_fisik</field>
+        <field name="view_mode">form</field>
+        <field name="target">new</field>
+    </record>
 </odoo>
