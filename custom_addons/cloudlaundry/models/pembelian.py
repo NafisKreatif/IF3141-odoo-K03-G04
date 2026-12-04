@@ -62,10 +62,96 @@ class Supplier(models.Model):
 class PesananPembelian(models.Model):
     _inherit = "purchase.order"
 
-    x_id_cabang = fields.Many2one("stock.warehouse", string="Cabang")
+    x_id_cabang = fields.Many2one(
+        "stock.warehouse",
+        string="Cabang",
+        default=lambda self: self._default_cabang(),
+    )
+    x_status_pembelian = fields.Selection(
+        [
+            ("draf", "Draf"),
+            ("dipesan", "Dipesan"),
+            ("diterima", "Diterima"),
+            ("batal", "Dibatalkan"),
+        ],
+        string="Status",
+        compute="_compute_x_status_pembelian",
+        store=True,
+    )
 
-    def buatPO(self):
-        pass
+    @api.model
+    def _default_cabang(self):
+        return (
+            self.env["hr.employee"]
+            .sudo()
+            .search([("user_id", "=", self.env.uid)], limit=1)
+            .x_id_cabang
+        )
+
+    @api.depends("state", "picking_ids.state")
+    def _compute_x_status_pembelian(self):
+        for po in self:
+            if po.state == "cancel":
+                po.x_status_pembelian = "batal"
+            elif po.state in ("draft", "sent", "to approve"):
+                po.x_status_pembelian = "draf"
+            else:
+                penerimaan = po.picking_ids.filtered(lambda p: p.state != "cancel")
+                if penerimaan and all(p.state == "done" for p in penerimaan):
+                    po.x_status_pembelian = "diterima"
+                else:
+                    po.x_status_pembelian = "dipesan"
+
+    @api.onchange("x_id_cabang")
+    def _onchange_x_id_cabang(self):
+        if self.x_id_cabang:
+            self.picking_type_id = self.x_id_cabang.in_type_id
+
+    @api.model_create_multi
+    def create(self, vals_list):
+        Gudang = self.env["stock.warehouse"]
+        Tipe = self.env["stock.picking.type"]
+        for vals in vals_list:
+            if not vals.get("x_id_cabang"):
+                if vals.get("picking_type_id"):
+                    vals["x_id_cabang"] = Tipe.browse(vals["picking_type_id"]).warehouse_id.id
+                else:
+                    vals["x_id_cabang"] = self._default_cabang().id or False
+            if vals.get("x_id_cabang"):
+                # Barang diterima di gudang cabang tujuan.
+                vals["picking_type_id"] = Gudang.browse(vals["x_id_cabang"]).in_type_id.id
+        return super().create(vals_list)
+
+    def write(self, vals):
+        if vals.get("x_id_cabang"):
+            for po in self:
+                if po.state not in ("draft", "sent") and po.x_id_cabang.id != vals["x_id_cabang"]:
+                    raise UserError(
+                        _("Cabang PO %(nomor)s tidak dapat diubah setelah dipesan.", nomor=po.name)
+                    )
+            vals = dict(
+                vals,
+                picking_type_id=self.env["stock.warehouse"].browse(vals["x_id_cabang"]).in_type_id.id,
+            )
+        return super().write(vals)
+
+    @api.model
+    def buatPO(self, cabang, supplier, baris, tanggal=None):
+        # baris: daftar (produk, jumlah, harga); harga None = harga acuan bahan.
+        if not baris:
+            raise ValidationError(_("PO harus memiliki minimal satu item."))
+        Item = self.env["purchase.order.line"]
+        vals = {
+            "partner_id": supplier.id,
+            "x_id_cabang": cabang.id,
+            "order_line": [
+                (0, 0, Item._nilai_item(produk, jumlah, harga, supplier))
+                for produk, jumlah, harga in baris
+            ],
+        }
+        if tanggal:
+            vals["date_order"] = tanggal
+        return self.create(vals)
 
     def konfirmasiPO(self):
         pass
@@ -80,8 +166,25 @@ class PesananPembelian(models.Model):
 class DetailPembelian(models.Model):
     _inherit = "purchase.order.line"
 
-    def tambahItem(self):
-        pass
+    @api.model
+    def _nilai_item(self, produk, jumlah, harga, supplier):
+        if jumlah <= 0:
+            raise ValidationError(_("Jumlah item harus lebih dari nol."))
+        return {
+            "product_id": produk.id,
+            "name": produk.display_name,
+            "product_qty": jumlah,
+            "product_uom": produk.uom_po_id.id,
+            "price_unit": produk.standard_price if harga is None else harga,
+            "date_planned": fields.Datetime.now(),
+        }
+
+    @api.model
+    def tambahItem(self, pesanan, produk, jumlah, harga=None):
+        if pesanan.state not in ("draft", "sent"):
+            raise UserError(_("Item hanya dapat ditambah pada PO draf."))
+        nilai = self._nilai_item(produk, jumlah, harga, pesanan.partner_id)
+        return self.create(dict(nilai, order_id=pesanan.id))
 
     def riwayatHarga(self):
         pass

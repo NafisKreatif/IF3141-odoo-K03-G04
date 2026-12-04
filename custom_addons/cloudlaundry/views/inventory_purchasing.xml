@@ -94,8 +94,36 @@
                 <field name="x_id_cabang"/>
                 <field name="date_order"/>
                 <field name="amount_total" sum="Total"/>
-                <field name="state" widget="badge"/>
+                <field name="x_status_pembelian" widget="badge"
+                       decoration-info="x_status_pembelian == 'dipesan'"
+                       decoration-success="x_status_pembelian == 'diterima'"/>
             </tree>
+        </field>
+    </record>
+
+    <record id="view_cloudlaundry_purchase_search" model="ir.ui.view">
+        <field name="name">cloudlaundry.purchase.order.search</field>
+        <field name="model">purchase.order</field>
+        <field name="arch" type="xml">
+            <search string="Pesanan Pembelian">
+                <field name="name" string="Nomor PO"/>
+                <field name="partner_id" string="Supplier"/>
+                <field name="x_id_cabang"/>
+                <filter string="Draf" name="draf"
+                        domain="[('x_status_pembelian', '=', 'draf')]"/>
+                <filter string="Dipesan" name="dipesan"
+                        domain="[('x_status_pembelian', '=', 'dipesan')]"/>
+                <filter string="Diterima" name="diterima"
+                        domain="[('x_status_pembelian', '=', 'diterima')]"/>
+                <group expand="0" string="Kelompokkan">
+                    <filter string="Status" name="grup_status"
+                            context="{'group_by': 'x_status_pembelian'}"/>
+                    <filter string="Supplier" name="grup_supplier"
+                            context="{'group_by': 'partner_id'}"/>
+                    <filter string="Cabang" name="grup_cabang"
+                            context="{'group_by': 'x_id_cabang'}"/>
+                </group>
+            </search>
         </field>
     </record>
 
@@ -104,6 +132,7 @@
         <field name="res_model">purchase.order</field>
         <field name="view_mode">tree,form</field>
         <field name="view_id" ref="view_cloudlaundry_purchase_tree"/>
+        <field name="search_view_id" ref="view_cloudlaundry_purchase_search"/>
     </record>
 
     <record id="view_cloudlaundry_supplier_tree" model="ir.ui.view">
@@ -274,5 +303,19 @@
         <field name="view_mode">form</field>
         <field name="view_id" ref="view_cloudlaundry_supplier_form"/>
         <field name="act_window_id" ref="action_cloudlaundry_suppliers"/>
+    </record>
+
+    <!-- Cabang tujuan tampil di form PO bawaan Odoo. -->
+    <record id="view_cloudlaundry_purchase_form_inherit" model="ir.ui.view">
+        <field name="name">cloudlaundry.purchase.order.form.inherit</field>
+        <field name="model">purchase.order</field>
+        <field name="inherit_id" ref="purchase.purchase_order_form"/>
+        <field name="arch" type="xml">
+            <field name="partner_id" position="after">
+                <field name="x_id_cabang" required="1"
+                       readonly="state not in ('draft', 'sent')"
+                       options="{'no_create': True}"/>
+            </field>
+        </field>
     </record>
 </odoo>
