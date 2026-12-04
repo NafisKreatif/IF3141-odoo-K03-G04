@@ -29,6 +29,7 @@
         "data/currency_rupiah.xml",
         "data/sequence_komplain.xml",
         "data/project_komplain.xml",
+        "data/cron_komplain.xml",
         "demo/data_demo.xml",
     ],
     "application": True,

@@ -255,16 +255,38 @@
         <field name="name">cloudlaundry.complaint.tree</field>
         <field name="model">project.task</field>
         <field name="arch" type="xml">
-            <tree string="Kasus Komplain">
+            <tree string="Kasus Komplain" decoration-danger="x_terlambat">
                 <field name="name" string="Nomor Kasus"/>
                 <field name="x_id_pesanan"/>
                 <field name="x_id_pic_komplain"/>
                 <field name="x_waktu_dicatat"/>
                 <field name="x_tenggat_tanggapan"/>
                 <field name="x_tenggat_selesai"/>
-                <field name="x_terlambat" widget="boolean_toggle"/>
+                <field name="x_terlambat" readonly="1"/>
                 <field name="x_status_komplain" widget="badge"/>
             </tree>
+        </field>
+    </record>
+
+    <record id="view_cloudlaundry_complaint_search" model="ir.ui.view">
+        <field name="name">cloudlaundry.complaint.search</field>
+        <field name="model">project.task</field>
+        <field name="arch" type="xml">
+            <search string="Kasus Komplain">
+                <field name="name" string="Nomor Kasus"/>
+                <field name="x_id_pesanan"/>
+                <field name="x_id_pic_komplain"/>
+                <filter string="Terlambat" name="terlambat"
+                        domain="[('x_terlambat', '=', True)]"/>
+                <filter string="Belum Selesai" name="belum_selesai"
+                        domain="[('x_status_komplain', '!=', 'selesai')]"/>
+                <filter string="Cuci Ulang" name="cuci_ulang"
+                        domain="['|', ('x_pernah_cuci_ulang', '=', True), ('x_status_komplain', '=', 'cuci_ulang')]"/>
+                <group expand="0" string="Kelompokkan">
+                    <filter string="Status" name="grup_status"
+                            context="{'group_by': 'x_status_komplain'}"/>
+                </group>
+            </search>
         </field>
     </record>
 
@@ -301,7 +323,7 @@
                             <field name="x_waktu_dicatat" readonly="1"/>
                             <field name="x_tenggat_tanggapan" readonly="1"/>
                             <field name="x_tenggat_selesai" readonly="1"/>
-                            <field name="x_terlambat"/>
+                            <field name="x_terlambat" readonly="1"/>
                         </group>
                     </group>
                     <group>
@@ -330,6 +352,7 @@
         <field name="res_model">project.task</field>
         <field name="view_mode">tree,form</field>
         <field name="view_id" ref="view_cloudlaundry_complaint_tree"/>
+        <field name="search_view_id" ref="view_cloudlaundry_complaint_search"/>
         <field name="domain">[('x_jenis_cloudlaundry', '=', 'komplain'), ('x_id_pesanan', '!=', False)]</field>
         <field name="context">{'default_x_jenis_cloudlaundry': 'komplain', 'default_x_status_komplain': 'baru', 'default_name': 'Baru'}</field>
     </record>

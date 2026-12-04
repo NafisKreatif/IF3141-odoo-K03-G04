@@ -705,6 +705,7 @@ class KasusKomplain(models.Model):
                         nomor=kasus.name,
                     )
                 )
+        self.cekTerlambat()
         self.write({"x_status_komplain": status_baru})
         return True
 
@@ -720,8 +721,44 @@ class KasusKomplain(models.Model):
     def action_selesaikan(self):
         return self.perbaruiStatus("selesai")
 
+    def _terlambat_pada(self, waktu):
+        # Terlambat bila belum ditanggapi melewati tenggat tanggapan, atau
+        # belum selesai melewati tenggat penyelesaian.
+        self.ensure_one()
+        if (
+            self.x_status_komplain == "baru"
+            and self.x_tenggat_tanggapan
+            and waktu > self.x_tenggat_tanggapan
+        ):
+            return True
+        return bool(
+            self.x_status_komplain != "selesai"
+            and self.x_tenggat_selesai
+            and waktu > self.x_tenggat_selesai
+        )
+
     def cekTerlambat(self):
-        pass
+        # Penanda bersifat tetap: sekali True tidak kembali False walau kasus
+        # kemudian ditanggapi atau diselesaikan, agar rekap tidak hilang.
+        sekarang = fields.Datetime.now()
+        terlambat = self.filtered(
+            lambda k: k.x_jenis_cloudlaundry == "komplain"
+            and (k.x_terlambat or k._terlambat_pada(sekarang))
+        )
+        baru_terlambat = terlambat.filtered(lambda k: not k.x_terlambat)
+        if baru_terlambat:
+            baru_terlambat.write({"x_terlambat": True})
+        return terlambat
+
+    @api.model
+    def cron_cek_terlambat(self):
+        self.search(
+            [
+                ("x_jenis_cloudlaundry", "=", "komplain"),
+                ("x_terlambat", "=", False),
+                ("x_status_komplain", "!=", "selesai"),
+            ]
+        ).cekTerlambat()
 
     def rekapKomplain(self):
         pass
