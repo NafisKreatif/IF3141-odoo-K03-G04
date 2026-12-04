@@ -1,5 +1,6 @@
 import csv
 import io
+from datetime import timedelta
 
 from odoo import _, api, fields, models, tools
 from odoo.exceptions import UserError, ValidationError
@@ -12,6 +13,10 @@ TRANSISI_STATUS_TUGAS = {
     "selesai": "dikerjakan",
 }
 
+
+# Tenggat kasus komplain dihitung dari waktu dicatat (FR-14).
+TENGGAT_TANGGAPAN = timedelta(hours=24)
+TENGGAT_SELESAI = timedelta(hours=72)
 
 # Nilai nama yang dianggap "belum bernomor" pada kasus komplain baru.
 NAMA_KASUS_SEMENTARA = ("/", "Baru")
@@ -598,6 +603,11 @@ class KasusKomplain(models.Model):
             if not tugas.search_count([("name", "=", nomor)]):
                 return nomor
 
+    @api.model
+    def _hitung_tenggat(self, waktu_dicatat):
+        waktu = fields.Datetime.to_datetime(waktu_dicatat)
+        return waktu + TENGGAT_TANGGAPAN, waktu + TENGGAT_SELESAI
+
     @api.model_create_multi
     def create(self, vals_list):
         jenis_bawaan = self.env.context.get("default_x_jenis_cloudlaundry")
@@ -616,6 +626,11 @@ class KasusKomplain(models.Model):
                     vals["x_id_pencatat"] = self.env.uid
                 if proyek and not vals.get("project_id"):
                     vals["project_id"] = proyek.id
+                tanggapan, selesai = self._hitung_tenggat(vals["x_waktu_dicatat"])
+                if not vals.get("x_tenggat_tanggapan"):
+                    vals["x_tenggat_tanggapan"] = tanggapan
+                if not vals.get("x_tenggat_selesai"):
+                    vals["x_tenggat_selesai"] = selesai
             if vals.get("x_status_komplain") == "cuci_ulang":
                 vals["x_pernah_cuci_ulang"] = True
         return super().create(vals_list)

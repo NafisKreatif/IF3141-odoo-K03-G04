@@ -287,8 +287,8 @@
                         </group>
                         <group>
                             <field name="x_waktu_dicatat" readonly="1"/>
-                            <field name="x_tenggat_tanggapan"/>
-                            <field name="x_tenggat_selesai"/>
+                            <field name="x_tenggat_tanggapan" readonly="1"/>
+                            <field name="x_tenggat_selesai" readonly="1"/>
                             <field name="x_terlambat"/>
                         </group>
                     </group>
