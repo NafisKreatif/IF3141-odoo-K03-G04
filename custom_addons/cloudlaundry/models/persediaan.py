@@ -176,6 +176,22 @@ class PenyesuaianStok(models.Model):
         return gerakan
 
     @api.model
+    def muatHitungFisikDemo(self, baris):
+        # Memuat data demo hitung fisik. Hanya berjalan sekali, jadi upgrade
+        # modul tidak menumpuk penyesuaian ganda.
+        if self.sudo().search_count([("x_jenis_penyesuaian", "!=", False)]):
+            return False
+        for xml_bahan, xml_cabang, xml_pemeriksa, jenis, stok_fisik in baris:
+            self.catatHitungFisik(
+                self.env.ref(xml_cabang),
+                self.env.ref(xml_bahan).product_variant_id,
+                stok_fisik,
+                jenis,
+                self.env.ref(xml_pemeriksa),
+            )
+        return True
+
+    @api.model
     def hitungSelisih(self, stok_sistem, stok_fisik):
         # Positif = fisik lebih banyak dari sistem, negatif = fisik kurang.
         return round(stok_fisik - stok_sistem, 6)
