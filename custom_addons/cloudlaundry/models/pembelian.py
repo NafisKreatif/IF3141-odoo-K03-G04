@@ -1,5 +1,11 @@
+from datetime import datetime, time, timedelta
+
+import pytz
+
 from odoo import _, api, fields, models
 from odoo.exceptions import UserError, ValidationError
+
+from .master_data import zona_waktu
 
 # Kolom supplier yang boleh diubah lewat ubahSupplier().
 KOLOM_SUPPLIER = {"name", "x_narahubung", "phone", "mobile", "email", "street", "city"}
@@ -202,8 +208,35 @@ class PesananPembelian(models.Model):
                     )
         return True
 
-    def rekapPembelian(self):
-        pass
+    @api.model
+    def rekapPembelian(self, tanggal_awal, tanggal_akhir, cabang=None):
+        # Rekap PO yang sudah dipesan per cabang dan supplier. Tanggal (date)
+        # inklusif dan dihitung menurut zona waktu lokal.
+        zona = zona_waktu(self.env)
+
+        def ke_utc(tanggal):
+            lokal = zona.localize(datetime.combine(tanggal, time.min))
+            return lokal.astimezone(pytz.utc).replace(tzinfo=None)
+
+        domain = [
+            ("state", "in", ("purchase", "done")),
+            ("date_order", ">=", ke_utc(tanggal_awal)),
+            ("date_order", "<", ke_utc(tanggal_akhir + timedelta(days=1))),
+        ]
+        if cabang:
+            domain.append(("x_id_cabang", "=", cabang.id))
+        kelompok = self.read_group(
+            domain, ["amount_total:sum"], ["x_id_cabang", "partner_id"], lazy=False
+        )
+        return [
+            {
+                "cabang": baris["x_id_cabang"],
+                "supplier": baris["partner_id"],
+                "jumlah_po": baris["__count"],
+                "total": baris["amount_total"],
+            }
+            for baris in kelompok
+        ]
 
 
 class DetailPembelian(models.Model):
