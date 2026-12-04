@@ -13,7 +13,33 @@
                 <field name="x_id_kurir"/>
                 <field name="x_status" widget="badge"/>
                 <field name="x_waktu_update"/>
+                <button name="perbaruiStatus" type="object"
+                        string="Status Berikutnya" icon="fa-arrow-right"
+                        class="btn-link"
+                        groups="cloudlaundry.group_cloudlaundry_admin,cloudlaundry.group_cloudlaundry_kepala_store,cloudlaundry.group_cloudlaundry_kurir"
+                        invisible="x_status == 'diterima'"/>
             </tree>
+        </field>
+    </record>
+
+    <record id="view_cloudlaundry_delivery_search" model="ir.ui.view">
+        <field name="name">cloudlaundry.delivery.search</field>
+        <field name="model">cloudlaundry.pengantaran</field>
+        <field name="arch" type="xml">
+            <search string="Cari Jemput dan Antar">
+                <field name="x_id_pesanan"/>
+                <field name="x_id_kurir"/>
+                <field name="x_jenis"/>
+                <field name="x_status"/>
+                <group expand="0" string="Kelompokkan">
+                    <filter name="group_delivery_courier" string="Kurir"
+                            context="{'group_by': 'x_id_kurir'}"/>
+                    <filter name="group_delivery_type" string="Jenis"
+                            context="{'group_by': 'x_jenis'}"/>
+                    <filter name="group_delivery_status" string="Status"
+                            context="{'group_by': 'x_status'}"/>
+                </group>
+            </search>
         </field>
     </record>
 
@@ -22,18 +48,31 @@
         <field name="model">cloudlaundry.pengantaran</field>
         <field name="arch" type="xml">
             <form string="Jemput dan Antar">
+                <header>
+                    <button name="jadwalkan" type="object" string="Konfirmasi Jadwal"
+                            class="btn-primary"
+                            groups="cloudlaundry.group_cloudlaundry_admin,cloudlaundry.group_cloudlaundry_kepala_store"
+                            invisible="x_status != 'dijadwalkan' or x_waktu_update"/>
+                    <button name="perbaruiStatus" type="object"
+                            string="Perbarui Status"
+                            class="btn-primary"
+                            groups="cloudlaundry.group_cloudlaundry_admin,cloudlaundry.group_cloudlaundry_kepala_store,cloudlaundry.group_cloudlaundry_kurir"
+                            invisible="x_status == 'diterima'"/>
+                    <field name="x_status" widget="statusbar"
+                           statusbar_visible="dijadwalkan,dijemput,dalam_perjalanan,diterima"
+                           readonly="1"/>
+                </header>
                 <sheet>
                     <group>
                         <group>
-                            <field name="x_id_pesanan"/>
-                            <field name="x_jenis"/>
-                            <field name="x_alamat"/>
-                            <field name="x_jadwal"/>
+                            <field name="x_id_pesanan" readonly="x_status != 'dijadwalkan'"/>
+                            <field name="x_jenis" readonly="x_status != 'dijadwalkan'"/>
+                            <field name="x_alamat" readonly="x_status != 'dijadwalkan'"/>
+                            <field name="x_jadwal" readonly="x_status != 'dijadwalkan'"/>
                         </group>
                         <group>
-                            <field name="x_id_kurir"/>
-                            <field name="x_status"/>
-                            <field name="x_waktu_update"/>
+                            <field name="x_id_kurir" readonly="x_status != 'dijadwalkan'"/>
+                            <field name="x_waktu_update" readonly="1"/>
                         </group>
                     </group>
                 </sheet>
@@ -46,6 +85,15 @@
         <field name="res_model">cloudlaundry.pengantaran</field>
         <field name="view_mode">tree,form</field>
         <field name="view_id" ref="view_cloudlaundry_delivery_tree"/>
+        <field name="search_view_id" ref="view_cloudlaundry_delivery_search"/>
+        <field name="context">{'search_default_group_delivery_courier': 1}</field>
+    </record>
+
+    <record id="action_cloudlaundry_deliveries_today" model="ir.actions.server">
+        <field name="name">Jemput dan Antar Hari Ini</field>
+        <field name="model_id" ref="model_cloudlaundry_pengantaran"/>
+        <field name="state">code</field>
+        <field name="code">action = model.daftarHarian()</field>
     </record>
 
     <record id="view_cloudlaundry_task_kanban" model="ir.ui.view">

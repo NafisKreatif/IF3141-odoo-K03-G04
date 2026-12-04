@@ -6,5 +6,6 @@ from . import test_penugasan
 from . import test_rekap_kehadiran
 from . import test_dasbor
 from . import test_pesanan_p3
+from . import test_pengantaran
 from . import test_data_master
 from . import test_impor

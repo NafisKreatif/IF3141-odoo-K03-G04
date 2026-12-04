@@ -5,7 +5,9 @@ import secrets
 from datetime import timedelta
 
 from odoo import _, api, fields, models
-from odoo.exceptions import ValidationError
+from odoo.exceptions import AccessError, ValidationError
+
+from .master_data import hari_ini_lokal, rentang_hari_utc
 
 TAHAP_URUTAN = [
     "diterima",
@@ -858,14 +860,239 @@ class Pengantaran(models.Model):
     )
     x_waktu_update = fields.Datetime(string="Waktu Update")
 
+    _STATUS_BERIKUTNYA = {
+        "dijadwalkan": "dijemput",
+        "dijemput": "dalam_perjalanan",
+        "dalam_perjalanan": "diterima",
+    }
+
+    def _pengguna_pengelola_jadwal(self):
+        return self.env.user.has_group(
+            "cloudlaundry.group_cloudlaundry_admin"
+        ) or self.env.user.has_group("cloudlaundry.group_cloudlaundry_kepala_store")
+
     def jadwalkan(self):
-        pass
+        self.ensure_one()
+        if not self._pengguna_pengelola_jadwal():
+            raise AccessError(
+                _("Hanya Admin atau Kepala Store yang dapat menjadwalkan kurir.")
+            )
+        if self.x_status != "dijadwalkan":
+            raise ValidationError(
+                _("Jadwal hanya dapat dikonfirmasi sebelum kurir mulai bertugas.")
+            )
+        if not self.x_id_kurir or not self.x_jadwal:
+            raise ValidationError(
+                _("Pilih kurir dan waktu jadwal sebelum mengonfirmasi pengantaran.")
+            )
+
+        pesanan = self.x_id_pesanan
+        if self.x_jenis == "jemput" and pesanan.x_tipe != "pickup":
+            raise ValidationError(
+                _("Penjemputan hanya dapat dijadwalkan untuk pesanan bertipe Pickup.")
+            )
+        if self.x_jenis == "antar":
+            if pesanan.x_tahap != "siap_antar":
+                raise ValidationError(
+                    _("Pengantaran hanya dapat dijadwalkan untuk pesanan Siap Antar.")
+                )
+            if pesanan.x_status_bayar != "lunas":
+                raise ValidationError(
+                    _("Pengantaran hanya dapat dijadwalkan setelah pesanan Lunas.")
+                )
+
+        duplikat = self.search(
+            [
+                ("id", "!=", self.id),
+                ("x_id_pesanan", "=", pesanan.id),
+                ("x_jenis", "=", self.x_jenis),
+                ("x_status", "!=", "diterima"),
+            ],
+            limit=1,
+        )
+        if duplikat:
+            raise ValidationError(
+                _(
+                    "Masih ada jadwal %(jenis)s aktif untuk pesanan %(pesanan)s.",
+                    jenis=self.x_jenis,
+                    pesanan=pesanan.name,
+                )
+            )
+
+        alamat = (
+            self.x_alamat
+            or pesanan.partner_id.x_alamat_jemput
+            or pesanan.partner_id.contact_address
+        )
+        if not alamat:
+            raise ValidationError(
+                _("Alamat harus diisi sebelum jadwal dikonfirmasi.")
+            )
+        self.write(
+            {
+                "x_alamat": alamat,
+                "x_waktu_update": fields.Datetime.now(),
+            }
+        )
+        return {
+            "type": "ir.actions.client",
+            "tag": "display_notification",
+            "params": {
+                "title": _("Jadwal dikonfirmasi"),
+                "message": _(
+                    "Jadwal kurir untuk %(pesanan)s siap dijalankan.",
+                    pesanan=pesanan.name,
+                ),
+                "type": "success",
+                "next": {"type": "ir.actions.client", "tag": "soft_reload"},
+            },
+        }
+
+    def write(self, vals):
+        field_jadwal = {
+            "x_id_pesanan",
+            "x_id_kurir",
+            "x_jenis",
+            "x_alamat",
+            "x_jadwal",
+        }
+        if field_jadwal.intersection(vals):
+            if not self._pengguna_pengelola_jadwal():
+                raise AccessError(
+                    _("Hanya Admin atau Kepala Store yang dapat mengubah jadwal kurir.")
+                )
+            if any(delivery.x_status != "dijadwalkan" for delivery in self):
+                raise ValidationError(
+                    _("Jadwal tidak dapat diubah setelah kurir mulai bertugas.")
+                )
+
+        if "x_status" in vals:
+            status_baru = vals["x_status"]
+            for delivery in self:
+                status_berikutnya = self._STATUS_BERIKUTNYA.get(delivery.x_status)
+                if (
+                    status_baru != delivery.x_status
+                    and status_baru != status_berikutnya
+                ):
+                    raise ValidationError(
+                        _(
+                            "Transisi status pengantaran dari %(lama)s ke %(baru)s tidak valid.",
+                            lama=delivery.x_status,
+                            baru=status_baru,
+                        )
+                    )
+            vals = dict(vals, x_waktu_update=fields.Datetime.now())
+
+        return super().write(vals)
 
     def perbaruiStatus(self):
-        pass
+        self.ensure_one()
+        if not self._pengguna_pengelola_jadwal():
+            karyawan = self.env.user.x_id_karyawan
+            if (
+                not self.env.user.has_group("cloudlaundry.group_cloudlaundry_kurir")
+                or not karyawan
+                or self.x_id_kurir != karyawan
+            ):
+                raise AccessError(
+                    _(
+                        "Hanya kurir yang ditugaskan atau pengelola yang dapat memperbarui status."
+                    )
+                )
+        if not self.x_waktu_update:
+            raise ValidationError(
+                _("Konfirmasi jadwal terlebih dahulu sebelum memperbarui status.")
+            )
 
-    def daftarHarian(self):
-        pass
+        status_baru = self._STATUS_BERIKUTNYA.get(self.x_status)
+        if not status_baru:
+            raise ValidationError(
+                _(
+                    "Pengantaran %(pesanan)s sudah diterima dan tidak memiliki status berikutnya.",
+                    pesanan=self.x_id_pesanan.name,
+                )
+            )
+        self.write({"x_status": status_baru})
+        label_status = dict(self._fields["x_status"].selection).get(status_baru)
+        return {
+            "type": "ir.actions.client",
+            "tag": "display_notification",
+            "params": {
+                "title": _("Status pengantaran diperbarui"),
+                "message": _(
+                    "Status %(pesanan)s sekarang: %(status)s.",
+                    pesanan=self.x_id_pesanan.name,
+                    status=label_status,
+                ),
+                "type": "success",
+                "next": {"type": "ir.actions.client", "tag": "soft_reload"},
+            },
+        }
+
+    @api.model
+    def daftarHarian(self, tanggal=None, kurir=None):
+        tanggal = fields.Date.to_date(tanggal) if tanggal else hari_ini_lokal(self.env)
+        if not tanggal:
+            raise ValidationError(_("Tanggal daftar kurir tidak valid."))
+
+        awal, akhir = rentang_hari_utc(self.env, tanggal)
+        is_manager = self._pengguna_pengelola_jadwal()
+        is_kurir = self.env.user.has_group("cloudlaundry.group_cloudlaundry_kurir")
+        if is_kurir and not is_manager:
+            karyawan = self.env.user.x_id_karyawan
+            if not karyawan:
+                raise ValidationError(
+                    _("Akun kurir belum terhubung ke data karyawan.")
+                )
+            if kurir:
+                if getattr(kurir, "_name", None) == "hr.employee":
+                    kurir.ensure_one()
+                    kurir_id_diminta = kurir.id
+                else:
+                    try:
+                        kurir_id_diminta = int(kurir)
+                    except (TypeError, ValueError):
+                        raise ValidationError(_("Kurir yang dipilih tidak valid."))
+                if kurir_id_diminta != karyawan.id:
+                    raise AccessError(
+                        _("Kurir hanya dapat melihat jadwal miliknya sendiri.")
+                    )
+            kurir_id = karyawan.id
+        elif kurir:
+            if getattr(kurir, "_name", None) == "hr.employee":
+                kurir.ensure_one()
+                kurir_id = kurir.id
+            else:
+                try:
+                    kurir_id = int(kurir)
+                except (TypeError, ValueError):
+                    raise ValidationError(_("Kurir yang dipilih tidak valid."))
+            if not self.env["hr.employee"].browse(kurir_id).exists():
+                raise ValidationError(_("Kurir yang dipilih tidak ditemukan."))
+        else:
+            kurir_id = False
+
+        domain = [
+            ("x_jadwal", ">=", fields.Datetime.to_string(awal)),
+            ("x_jadwal", "<", fields.Datetime.to_string(akhir)),
+        ]
+
+        if kurir_id:
+            domain.append(("x_id_kurir", "=", kurir_id))
+
+        return {
+            "type": "ir.actions.act_window",
+            "name": _("Jemput dan Antar Hari Ini"),
+            "res_model": self._name,
+            "view_mode": "tree,form",
+            "search_view_id": self.env.ref(
+                "cloudlaundry.view_cloudlaundry_delivery_search"
+            ).id,
+            "domain": domain,
+            "context": {
+                "search_default_group_delivery_courier": 1,
+            },
+        }
 
 
 class Pembayaran(models.Model):
