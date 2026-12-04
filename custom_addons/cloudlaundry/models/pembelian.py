@@ -213,12 +213,16 @@ class DetailPembelian(models.Model):
     def _nilai_item(self, produk, jumlah, harga, supplier):
         if jumlah <= 0:
             raise ValidationError(_("Jumlah item harus lebih dari nol."))
+        if harga is None:
+            # Harga acuan: harga terakhir dari supplier yang sama, bila ada.
+            terakhir = self.riwayatHarga(produk, supplier)[:1]
+            harga = terakhir.price_unit if terakhir else produk.standard_price
         return {
             "product_id": produk.id,
             "name": produk.display_name,
             "product_qty": jumlah,
             "product_uom": produk.uom_po_id.id,
-            "price_unit": produk.standard_price if harga is None else harga,
+            "price_unit": harga,
             "date_planned": fields.Datetime.now(),
         }
 
@@ -229,5 +233,13 @@ class DetailPembelian(models.Model):
         nilai = self._nilai_item(produk, jumlah, harga, pesanan.partner_id)
         return self.create(dict(nilai, order_id=pesanan.id))
 
-    def riwayatHarga(self):
-        pass
+    @api.model
+    def riwayatHarga(self, produk, supplier=None):
+        # Harga dari PO yang sudah dipesan, terbaru lebih dulu.
+        domain = [
+            ("product_id", "=", produk.id),
+            ("order_id.state", "in", ("purchase", "done")),
+        ]
+        if supplier:
+            domain.append(("partner_id", "=", supplier.id))
+        return self.search(domain, order="date_order desc, id desc")

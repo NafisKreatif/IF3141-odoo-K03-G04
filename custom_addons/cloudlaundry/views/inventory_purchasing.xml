@@ -323,4 +323,47 @@
             </field>
         </field>
     </record>
+
+    <!-- Riwayat harga per bahan per supplier (FR-17). -->
+    <record id="view_cloudlaundry_price_history_tree" model="ir.ui.view">
+        <field name="name">cloudlaundry.price.history.tree</field>
+        <field name="model">purchase.order.line</field>
+        <field name="arch" type="xml">
+            <tree string="Riwayat Harga" create="0" edit="0" delete="0">
+                <field name="date_order"/>
+                <field name="product_id"/>
+                <field name="partner_id" string="Supplier"/>
+                <field name="product_qty"/>
+                <field name="product_uom"/>
+                <field name="price_unit"/>
+            </tree>
+        </field>
+    </record>
+
+    <record id="view_cloudlaundry_price_history_search" model="ir.ui.view">
+        <field name="name">cloudlaundry.price.history.search</field>
+        <field name="model">purchase.order.line</field>
+        <field name="arch" type="xml">
+            <search string="Riwayat Harga">
+                <field name="product_id" string="Bahan"/>
+                <field name="partner_id" string="Supplier"/>
+                <group expand="0" string="Kelompokkan">
+                    <filter string="Bahan" name="grup_bahan"
+                            context="{'group_by': 'product_id'}"/>
+                    <filter string="Supplier" name="grup_supplier"
+                            context="{'group_by': 'partner_id'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <record id="action_cloudlaundry_price_history" model="ir.actions.act_window">
+        <field name="name">Riwayat Harga</field>
+        <field name="res_model">purchase.order.line</field>
+        <field name="view_mode">tree</field>
+        <field name="view_id" ref="view_cloudlaundry_price_history_tree"/>
+        <field name="search_view_id" ref="view_cloudlaundry_price_history_search"/>
+        <field name="domain">[('order_id.state', 'in', ('purchase', 'done'))]</field>
+        <field name="context">{'search_default_grup_bahan': 1, 'search_default_grup_supplier': 1}</field>
+    </record>
 </odoo>
