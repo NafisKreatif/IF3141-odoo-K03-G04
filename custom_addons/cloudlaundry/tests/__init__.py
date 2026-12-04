@@ -4,4 +4,4 @@ from . import test_kehadiran
 from . import test_penugasan
 from . import test_rekap_kehadiran
 from . import test_dasbor
-from . import test_komplain
+from . import test_stok
