@@ -8,9 +8,9 @@
               parent="menu_cloudlaundry_root" action="action_cloudlaundry_orders"
               sequence="10" groups="cloudlaundry.group_cloudlaundry_admin,cloudlaundry.group_cloudlaundry_staf_operasional,cloudlaundry.group_cloudlaundry_kepala_store"/>
 
-    <menuitem id="menu_cloudlaundry_portal_demo" name="Portal Status (Demo)"
+    <!-- <menuitem id="menu_cloudlaundry_portal_demo" name="Portal Status (Demo)"
               parent="menu_cloudlaundry_root" action="action_cloudlaundry_portal_demo"
-              sequence="25" groups="cloudlaundry.group_cloudlaundry_admin,cloudlaundry.group_cloudlaundry_staf_operasional,cloudlaundry.group_cloudlaundry_kurir"/>
+              sequence="25" groups="cloudlaundry.group_cloudlaundry_admin,cloudlaundry.group_cloudlaundry_staf_operasional,cloudlaundry.group_cloudlaundry_kurir"/> -->
 
     <menuitem id="menu_cloudlaundry_unpaid" name="Pesanan Belum Dibayar"
               parent="menu_cloudlaundry_root" action="action_cloudlaundry_unpaid_orders"
@@ -100,19 +100,23 @@
               parent="menu_cloudlaundry_dasbor_laporan" action="action_cloudlaundry_purchase_report"
               sequence="40" groups="cloudlaundry.group_cloudlaundry_owner,cloudlaundry.group_cloudlaundry_kepala_store,cloudlaundry.group_cloudlaundry_finance"/>
 
-    <menuitem id="menu_cloudlaundry_users" name="Akun dan Hak Akses"
-              parent="menu_cloudlaundry_root" action="action_cloudlaundry_users"
-              sequence="140" groups="cloudlaundry.group_cloudlaundry_admin_sistem"/>
+    <menuitem id="menu_cloudlaundry_data" name="Data"
+              parent="menu_cloudlaundry_root" sequence="140"
+              groups="cloudlaundry.group_cloudlaundry_admin,cloudlaundry.group_cloudlaundry_admin_sistem,cloudlaundry.group_cloudlaundry_finance"/>
 
     <menuitem id="menu_cloudlaundry_customers" name="Data Pelanggan"
-              parent="menu_cloudlaundry_root" action="action_cloudlaundry_customers"
-              sequence="150" groups="cloudlaundry.group_cloudlaundry_admin,cloudlaundry.group_cloudlaundry_admin_sistem"/>
+              parent="menu_cloudlaundry_data" action="action_cloudlaundry_customers"
+              sequence="10" groups="cloudlaundry.group_cloudlaundry_admin,cloudlaundry.group_cloudlaundry_admin_sistem"/>
 
     <menuitem id="menu_cloudlaundry_services" name="Layanan dan Tarif"
-              parent="menu_cloudlaundry_root" action="action_cloudlaundry_services"
-              sequence="160" groups="cloudlaundry.group_cloudlaundry_admin,cloudlaundry.group_cloudlaundry_admin_sistem"/>
+              parent="menu_cloudlaundry_data" action="action_cloudlaundry_services"
+              sequence="20" groups="cloudlaundry.group_cloudlaundry_admin,cloudlaundry.group_cloudlaundry_admin_sistem"/>
 
     <menuitem id="menu_cloudlaundry_import" name="Impor Data Atur Kuliner"
-              parent="menu_cloudlaundry_root" action="action_cloudlaundry_import"
-              sequence="170" groups="cloudlaundry.group_cloudlaundry_finance,cloudlaundry.group_cloudlaundry_admin_sistem"/>
+              parent="menu_cloudlaundry_data" action="action_cloudlaundry_import"
+              sequence="30" groups="cloudlaundry.group_cloudlaundry_finance,cloudlaundry.group_cloudlaundry_admin_sistem"/>
+
+    <menuitem id="menu_cloudlaundry_users" name="Akun dan Hak Akses"
+              parent="menu_cloudlaundry_data" action="action_cloudlaundry_users"
+              sequence="40" groups="cloudlaundry.group_cloudlaundry_admin_sistem"/>
 </odoo>
