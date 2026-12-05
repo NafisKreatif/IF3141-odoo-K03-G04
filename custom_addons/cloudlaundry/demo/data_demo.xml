@@ -1084,7 +1084,7 @@
             <field name="x_id_pesanan" ref="pesanan_okt_01"/>
             <field name="x_tahap">siap_antar</field>
             <field name="x_id_karyawan" ref="karyawan_03"/>
-            <field name="x_waktu">2026-10-14 09:00:00</field>
+            <field name="x_waktu">2026-10-13 09:00:00</field>
         </record>
         <record id="riwayat_okt_02" model="cloudlaundry.riwayat_status">
             <field name="x_id_pesanan" ref="pesanan_okt_02"/>
@@ -1096,7 +1096,7 @@
             <field name="x_id_pesanan" ref="pesanan_okt_03"/>
             <field name="x_tahap">siap_antar</field>
             <field name="x_id_karyawan" ref="karyawan_03"/>
-            <field name="x_waktu">2026-10-27 08:00:00</field>
+            <field name="x_waktu">2026-10-26 08:00:00</field>
         </record>
         <record id="pengantaran_okt_01" model="cloudlaundry.pengantaran">
             <field name="x_id_pesanan" ref="pesanan_okt_01"/>

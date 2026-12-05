@@ -330,7 +330,8 @@ class Kehadiran(models.Model):
 
     # checkIn dan checkOut selalu untuk karyawan milik akun yang login, jadi
     # aman memakai sudo() walaupun peran tersebut hanya punya hak baca.
-    @api.model
+    # Sengaja tanpa @api.model: tombol di header list selalu mengirim daftar
+    # id terpilih (boleh kosong), yang Odoo jadikan self untuk method biasa.
     def checkIn(self):
         karyawan = self._karyawan_pengguna()
         terbuka = self._kehadiran_terbuka(karyawan)
@@ -358,7 +359,6 @@ class Kehadiran(models.Model):
             ),
         )
 
-    @api.model
     def checkOut(self):
         karyawan = self._karyawan_pengguna()
         terbuka = self._kehadiran_terbuka(karyawan)

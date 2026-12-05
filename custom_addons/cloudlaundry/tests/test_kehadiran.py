@@ -1,5 +1,6 @@
 from datetime import timedelta
 
+from odoo.api import call_kw
 from odoo.exceptions import UserError
 from odoo.tests.common import TransactionCase
 
@@ -42,6 +43,14 @@ class TestKehadiran(TransactionCase):
         self.assertEqual(len(kehadiran), 1)
         self.assertEqual(kehadiran.x_id_cabang, self.cabang)
         self.assertFalse(kehadiran.check_out)
+
+    def test_tombol_header_list(self):
+        # Tombol di header list memanggil method lewat call_kw dengan daftar id
+        # terpilih sebagai argumen pertama (kosong bila tidak ada yang dicentang).
+        call_kw(self.Kehadiran, "checkIn", [[]], {})
+        self.assertEqual(len(self._kehadiran_staf()), 1)
+        call_kw(self.Kehadiran, "checkOut", [[]], {})
+        self.assertTrue(self._kehadiran_staf().check_out)
 
     def test_check_in_ganda_ditolak(self):
         self.Kehadiran.checkIn()
