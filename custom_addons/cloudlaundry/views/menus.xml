@@ -21,8 +21,12 @@
               sequence="40" groups="cloudlaundry.group_cloudlaundry_admin"/>
 
     <menuitem id="menu_cloudlaundry_deliveries" name="Jemput dan Antar"
+              parent="menu_cloudlaundry_root" action="action_cloudlaundry_deliveries"
+              sequence="50" groups="cloudlaundry.group_cloudlaundry_admin"/>
+
+    <menuitem id="menu_cloudlaundry_deliveries" name="Jemput dan Antar Hari Ini"
               parent="menu_cloudlaundry_root" action="action_cloudlaundry_deliveries_today"
-              sequence="50" groups="cloudlaundry.group_cloudlaundry_admin,cloudlaundry.group_cloudlaundry_kepala_store,cloudlaundry.group_cloudlaundry_kurir"/>
+              sequence="52" groups="cloudlaundry.group_cloudlaundry_kurir"/>
 
     <menuitem id="menu_cloudlaundry_tasks" name="Penugasan Harian"
               parent="menu_cloudlaundry_root" action="action_cloudlaundry_tasks"
