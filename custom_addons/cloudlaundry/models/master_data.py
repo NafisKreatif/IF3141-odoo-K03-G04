@@ -315,6 +315,15 @@ class AkunPengguna(models.Model):
             self.env.registry.clear_cache()
         return res
 
+    def _get_default_warehouse_id(self):
+        """Gunakan cabang karyawan sebagai gudang bawaan bila belum diatur manual."""
+        if self.property_warehouse_id:
+            return self.property_warehouse_id
+        cabang = self.sudo().x_id_cabang
+        if cabang and (not cabang.company_id or cabang.company_id == self.env.company):
+            return cabang
+        return super()._get_default_warehouse_id()
+
     def buatAkun(self):
         pass
 

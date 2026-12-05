@@ -466,6 +466,58 @@ class TestPesananP2(TransactionCase):
         )
         self.assertIn("Rp.", html_bytes.decode("utf-8"))
 
+    def test_06_onchange_partner_pertahankan_cabang_dan_simpan_draf(self):
+        self.assertEqual(self.user_admin._get_default_warehouse_id(), self.cabang_a)
+
+        so_admin = self.env["sale.order"].with_user(self.user_admin)
+        form_view = so_admin.get_view(view_type="form")
+        full_spec = self._build_form_spec(
+            "sale.order", ET.fromstring(form_view["arch"])
+        )
+
+        init_res = so_admin.onchange({}, [], full_spec)
+        form_vals = {}
+        for key, val in init_res.get("value", {}).items():
+            if isinstance(val, dict) and "id" in val:
+                form_vals[key] = val["id"]
+            elif val is not None:
+                form_vals[key] = val
+        self.assertEqual(form_vals.get("warehouse_id"), self.cabang_a.id)
+
+        form_vals["partner_id"] = self.pelanggan.id
+        partner_res = so_admin.onchange(form_vals, ["partner_id"], full_spec)
+        changed_warehouse = partner_res.get("value", {}).get("warehouse_id")
+        if changed_warehouse is not None:
+            warehouse_id = (
+                changed_warehouse["id"]
+                if isinstance(changed_warehouse, dict)
+                else changed_warehouse
+            )
+            self.assertEqual(warehouse_id, self.cabang_a.id)
+            form_vals["warehouse_id"] = warehouse_id
+
+        saved = so_admin.web_save(
+            {
+                "partner_id": self.pelanggan.id,
+                "warehouse_id": form_vals["warehouse_id"],
+                "x_tipe": "walk_in",
+                "order_line": [
+                    [
+                        0,
+                        "virtual_1",
+                        {
+                            "product_id": self.layanan_reguler.product_variant_id.id,
+                            "product_uom_qty": 2.0,
+                        },
+                    ],
+                ],
+            },
+            full_spec,
+        )
+        order = self.env["sale.order"].browse(saved[0]["id"])
+        self.assertEqual(order.warehouse_id, self.cabang_a)
+        self.assertEqual(len(order.order_line), 1)
+
 
 @tagged("post_install", "-at_install")
 class TestPortalStatusP2(HttpCase):

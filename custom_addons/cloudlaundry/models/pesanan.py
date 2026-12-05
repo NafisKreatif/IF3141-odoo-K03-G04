@@ -207,15 +207,48 @@ class Pesanan(models.Model):
             else:
                 order.x_url_portal = False
 
+    def _cabang_default_untuk_company(self, company_id=None, cabang=None):
+        """Kembalikan cabang bila sesuai dengan perusahaan aktif/pesanan."""
+        cabang = cabang if cabang is not None else self._get_current_karyawan().x_id_cabang
+        if not cabang:
+            return self.env["stock.warehouse"]
+        target_company_id = company_id or self.env.company.id
+        if not cabang.company_id or cabang.company_id.id == target_company_id:
+            return cabang
+        return self.env["stock.warehouse"]
+
+    @api.depends("user_id", "company_id")
+    def _compute_warehouse_id(self):
+        """Pertahankan cabang pesanan agar onchange pelanggan tidak meresetnya."""
+        cabang_user = self._get_current_karyawan().x_id_cabang
+        to_super = self.browse()
+        for order in self:
+            if order.state not in ("draft", "sent") and order.ids:
+                continue
+            if order.warehouse_id and (
+                not order.warehouse_id.company_id
+                or order.warehouse_id.company_id == order.company_id
+            ):
+                continue
+            cabang = self._cabang_default_untuk_company(
+                company_id=order.company_id.id,
+                cabang=cabang_user,
+            )
+            if cabang:
+                order.warehouse_id = cabang
+            else:
+                to_super |= order
+        if to_super:
+            super(Pesanan, to_super)._compute_warehouse_id()
+
     @api.model
     def default_get(self, fields_list):
         defaults = super().default_get(fields_list)
         if "warehouse_id" in fields_list:
-            cabang = self._get_current_karyawan().x_id_cabang
+            company_id = defaults.get("company_id") or self.env.company.id
+            cabang = self._cabang_default_untuk_company(company_id=company_id)
             if cabang:
-                company_id = defaults.get("company_id") or self.env.company.id
-                if not cabang.company_id or cabang.company_id.id == company_id:
-                    defaults["warehouse_id"] = cabang.id
+                defaults["warehouse_id"] = cabang.id
         return defaults
 
     @api.model_create_multi
@@ -240,10 +273,13 @@ class Pesanan(models.Model):
                 token = self._generate_portal_token(excluded_tokens=seen_tokens)
                 seen_tokens.add(token)
                 vals["x_token_portal"] = token
-            if not vals.get("warehouse_id") and cabang:
-                company_id = vals.get("company_id") or self.env.company.id
-                if not cabang.company_id or cabang.company_id.id == company_id:
-                    vals["warehouse_id"] = cabang.id
+            if not vals.get("warehouse_id"):
+                cabang_company = self._cabang_default_untuk_company(
+                    company_id=vals.get("company_id"),
+                    cabang=cabang,
+                )
+                if cabang_company:
+                    vals["warehouse_id"] = cabang_company.id
             prepared_vals.append(vals)
 
         orders = super().create(prepared_vals)
