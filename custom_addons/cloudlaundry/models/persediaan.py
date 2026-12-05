@@ -1,4 +1,4 @@
-from odoo import _, api, fields, models, tools
+from odoo import SUPERUSER_ID, _, api, fields, models, tools
 from odoo.exceptions import AccessError, UserError, ValidationError
 from odoo.tools import float_is_zero
 
@@ -79,7 +79,7 @@ class StokCabang(models.Model):
                 }
             )
         )
-        quant._apply_inventory()
+        quant.with_user(SUPERUSER_ID)._apply_inventory()
         gerakan = Gerakan.search(
             [
                 ("id", ">", batas),

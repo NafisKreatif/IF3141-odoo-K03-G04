@@ -57,6 +57,21 @@
         <field name="view_mode">tree,form</field>
         <field name="view_id" ref="view_cloudlaundry_material_tree"/>
         <field name="domain">[('detailed_type', '=', 'product')]</field>
+        <field name="context">{'default_detailed_type': 'product'}</field>
+    </record>
+
+    <record id="action_cloudlaundry_materials_tree" model="ir.actions.act_window.view">
+        <field name="sequence" eval="1"/>
+        <field name="view_mode">tree</field>
+        <field name="view_id" ref="view_cloudlaundry_material_tree"/>
+        <field name="act_window_id" ref="action_cloudlaundry_materials"/>
+    </record>
+
+    <record id="action_cloudlaundry_materials_form" model="ir.actions.act_window.view">
+        <field name="sequence" eval="2"/>
+        <field name="view_mode">form</field>
+        <field name="view_id" ref="view_cloudlaundry_material_form"/>
+        <field name="act_window_id" ref="action_cloudlaundry_materials"/>
     </record>
 
     <record id="view_cloudlaundry_stock_adjustment_tree" model="ir.ui.view">
@@ -227,7 +242,7 @@
                 <field name="x_baris_ids" nolabel="1">
                     <tree editable="bottom" create="0" delete="0"
                           decoration-warning="x_selisih != 0">
-                        <field name="x_id_bahan" readonly="1"/>
+                        <field name="x_id_bahan" readonly="1" force_save="1"/>
                         <field name="x_id_satuan"/>
                         <field name="x_stok_sistem"/>
                         <field name="x_stok_fisik"/>
@@ -320,6 +335,7 @@
                 <field name="x_id_cabang" required="1"
                        readonly="state not in ('draft', 'sent')"
                        options="{'no_create': True}"/>
+                <!-- Wajib ada di view karena dipakai di modifier tombol Terima Barang. -->
                 <field name="x_status_pembelian" invisible="1"/>
             </field>
         </field>
