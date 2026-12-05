@@ -320,6 +320,7 @@
                 <field name="x_id_cabang" required="1"
                        readonly="state not in ('draft', 'sent')"
                        options="{'no_create': True}"/>
+                <field name="x_status_pembelian" invisible="1"/>
             </field>
         </field>
     </record>

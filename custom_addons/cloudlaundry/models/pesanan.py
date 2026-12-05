@@ -982,7 +982,12 @@ class Pengantaran(models.Model):
             "x_alamat",
             "x_jadwal",
         }
-        if field_jadwal.intersection(vals):
+        # Saat modul di-install/di-upgrade, Odoo menulis ulang data demo sebagai
+        # OdooBot (bukan Admin/Kepala Store), jadi pemeriksaan hak akses dan
+        # status di bawah dilewati.
+        if field_jadwal.intersection(vals) and not self.env.context.get(
+            "install_mode"
+        ):
             if not self._pengguna_pengelola_jadwal():
                 raise AccessError(
                     _("Hanya Admin atau Kepala Store yang dapat mengubah jadwal kurir.")

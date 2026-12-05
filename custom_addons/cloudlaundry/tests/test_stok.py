@@ -30,6 +30,7 @@ class TestStok(TransactionCase):
 
     def _baris_stok(self, cabang):
         self.env.flush_all()
+        self.env.invalidate_all()
         return self.env["cloudlaundry.stok_cabang"].search(
             [("x_id_cabang", "=", cabang.id), ("x_id_bahan", "=", self.bahan.id)]
         )

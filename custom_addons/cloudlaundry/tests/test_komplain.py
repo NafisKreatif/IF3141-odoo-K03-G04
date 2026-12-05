@@ -205,5 +205,7 @@ class TestKomplain(TransactionCase):
         kasus = self._buat_kasus(x_id_pesanan=pesanan.id)
         self._sampai_penanganan(kasus)
         kasus.perbaruiStatus("cuci_ulang")
-        tahap = pesanan.x_riwayat_status_ids.mapped("x_tahap")
-        self.assertEqual(tahap[0], "dicuci")
+        terbaru = self.env["cloudlaundry.riwayat_status"].search(
+            [("x_id_pesanan", "=", pesanan.id)], limit=1
+        )
+        self.assertEqual(terbaru.x_tahap, "dicuci")

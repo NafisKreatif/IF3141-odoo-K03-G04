@@ -23,6 +23,7 @@ class TestPembelian(TransactionCase):
                 "uom_id": litre.id,
                 "uom_po_id": litre.id,
                 "standard_price": 20000,
+                "supplier_taxes_id": [(5, 0, 0)],
             }
         )
         cls.PO = cls.env["purchase.order"]
