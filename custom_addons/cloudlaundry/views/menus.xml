@@ -8,9 +8,9 @@
               parent="menu_cloudlaundry_root" action="action_cloudlaundry_orders"
               sequence="10" groups="cloudlaundry.group_cloudlaundry_admin,cloudlaundry.group_cloudlaundry_staf_operasional,cloudlaundry.group_cloudlaundry_kepala_store"/>
 
-    <menuitem id="menu_cloudlaundry_portal_demo" name="Portal Status (Demo)"
+    <!-- <menuitem id="menu_cloudlaundry_portal_demo" name="Portal Status (Demo)"
               parent="menu_cloudlaundry_root" action="action_cloudlaundry_portal_demo"
-              sequence="25" groups="cloudlaundry.group_cloudlaundry_admin,cloudlaundry.group_cloudlaundry_staf_operasional,cloudlaundry.group_cloudlaundry_kurir"/>
+              sequence="25" groups="cloudlaundry.group_cloudlaundry_admin,cloudlaundry.group_cloudlaundry_staf_operasional,cloudlaundry.group_cloudlaundry_kurir"/> -->
 
     <menuitem id="menu_cloudlaundry_unpaid" name="Pesanan Belum Dibayar"
               parent="menu_cloudlaundry_root" action="action_cloudlaundry_unpaid_orders"
