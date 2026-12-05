@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Stok awal lima cabang lewat hitung fisik bulanan, lalu dua hitung fisik
+         mingguan. Deterjen Cihampelas (6 < minimum 10) berada di bawah stok
+         minimum untuk menampilkan peringatan. -->
+    <function model="stock.move" name="muatHitungFisikDemo" eval="[[
+            ('cloudlaundry.bahan_deterjen', 'cloudlaundry.cabang_ciumbuleuit', 'cloudlaundry.karyawan_01', 'bulanan', 25.0),
+            ('cloudlaundry.bahan_pewangi', 'cloudlaundry.cabang_ciumbuleuit', 'cloudlaundry.karyawan_01', 'bulanan', 14.0),
+            ('cloudlaundry.bahan_pemutih', 'cloudlaundry.cabang_ciumbuleuit', 'cloudlaundry.karyawan_01', 'bulanan', 9.0),
+            ('cloudlaundry.bahan_plastik_kemasan', 'cloudlaundry.cabang_ciumbuleuit', 'cloudlaundry.karyawan_01', 'bulanan', 250.0),
+            ('cloudlaundry.bahan_hanger', 'cloudlaundry.cabang_ciumbuleuit', 'cloudlaundry.karyawan_01', 'bulanan', 60.0),
+            ('cloudlaundry.bahan_deterjen', 'cloudlaundry.cabang_cihampelas', 'cloudlaundry.karyawan_02', 'bulanan', 6.0),
+            ('cloudlaundry.bahan_pewangi', 'cloudlaundry.cabang_cihampelas', 'cloudlaundry.karyawan_02', 'bulanan', 12.0),
+            ('cloudlaundry.bahan_pemutih', 'cloudlaundry.cabang_cihampelas', 'cloudlaundry.karyawan_02', 'bulanan', 7.0),
+            ('cloudlaundry.bahan_plastik_kemasan', 'cloudlaundry.cabang_cihampelas', 'cloudlaundry.karyawan_02', 'bulanan', 180.0),
+            ('cloudlaundry.bahan_hanger', 'cloudlaundry.cabang_cihampelas', 'cloudlaundry.karyawan_02', 'bulanan', 45.0),
+            ('cloudlaundry.bahan_deterjen', 'cloudlaundry.cabang_dipatiukur', 'cloudlaundry.karyawan_03', 'bulanan', 20.0),
+            ('cloudlaundry.bahan_pewangi', 'cloudlaundry.cabang_dipatiukur', 'cloudlaundry.karyawan_03', 'bulanan', 10.0),
+            ('cloudlaundry.bahan_pemutih', 'cloudlaundry.cabang_dipatiukur', 'cloudlaundry.karyawan_03', 'bulanan', 6.0),
+            ('cloudlaundry.bahan_plastik_kemasan', 'cloudlaundry.cabang_dipatiukur', 'cloudlaundry.karyawan_03', 'bulanan', 150.0),
+            ('cloudlaundry.bahan_hanger', 'cloudlaundry.cabang_dipatiukur', 'cloudlaundry.karyawan_03', 'bulanan', 40.0),
+            ('cloudlaundry.bahan_deterjen', 'cloudlaundry.cabang_sariasih', 'cloudlaundry.karyawan_04', 'bulanan', 18.0),
+            ('cloudlaundry.bahan_pewangi', 'cloudlaundry.cabang_sariasih', 'cloudlaundry.karyawan_04', 'bulanan', 9.0),
+            ('cloudlaundry.bahan_pemutih', 'cloudlaundry.cabang_sariasih', 'cloudlaundry.karyawan_04', 'bulanan', 8.0),
+            ('cloudlaundry.bahan_plastik_kemasan', 'cloudlaundry.cabang_sariasih', 'cloudlaundry.karyawan_04', 'bulanan', 120.0),
+            ('cloudlaundry.bahan_hanger', 'cloudlaundry.cabang_sariasih', 'cloudlaundry.karyawan_04', 'bulanan', 35.0),
+            ('cloudlaundry.bahan_deterjen', 'cloudlaundry.cabang_maranatha', 'cloudlaundry.karyawan_05', 'bulanan', 15.0),
+            ('cloudlaundry.bahan_pewangi', 'cloudlaundry.cabang_maranatha', 'cloudlaundry.karyawan_05', 'bulanan', 11.0),
+            ('cloudlaundry.bahan_pemutih', 'cloudlaundry.cabang_maranatha', 'cloudlaundry.karyawan_05', 'bulanan', 6.0),
+            ('cloudlaundry.bahan_plastik_kemasan', 'cloudlaundry.cabang_maranatha', 'cloudlaundry.karyawan_05', 'bulanan', 140.0),
+            ('cloudlaundry.bahan_hanger', 'cloudlaundry.cabang_maranatha', 'cloudlaundry.karyawan_05', 'bulanan', 32.0),
+            ('cloudlaundry.bahan_deterjen', 'cloudlaundry.cabang_ciumbuleuit', 'cloudlaundry.karyawan_01', 'mingguan', 22.0),
+            ('cloudlaundry.bahan_pewangi', 'cloudlaundry.cabang_cihampelas', 'cloudlaundry.karyawan_02', 'mingguan', 11.0)
+    ]]"/>
+</odoo>

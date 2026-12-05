@@ -34,13 +34,25 @@
                             <field name="qty_available" readonly="1"/>
                         </group>
                     </group>
+                    <notebook>
+                        <page string="Saldo per Cabang" name="saldo_cabang">
+                            <field name="x_stok_cabang_ids" readonly="1" nolabel="1">
+                                <tree string="Saldo per Cabang">
+                                    <field name="x_id_cabang"/>
+                                    <field name="x_saldo"/>
+                                    <field name="x_id_satuan"/>
+                                    <field name="x_stok_minimum"/>
+                                </tree>
+                            </field>
+                        </page>
+                    </notebook>
                 </sheet>
             </form>
         </field>
     </record>
 
     <record id="action_cloudlaundry_materials" model="ir.actions.act_window">
-        <field name="name">Stok Bahan</field>
+        <field name="name">Data Bahan</field>
         <field name="res_model">product.template</field>
         <field name="view_mode">tree,form</field>
         <field name="view_id" ref="view_cloudlaundry_material_tree"/>
@@ -82,8 +94,36 @@
                 <field name="x_id_cabang"/>
                 <field name="date_order"/>
                 <field name="amount_total" sum="Total"/>
-                <field name="state" widget="badge"/>
+                <field name="x_status_pembelian" widget="badge"
+                       decoration-info="x_status_pembelian == 'dipesan'"
+                       decoration-success="x_status_pembelian == 'diterima'"/>
             </tree>
+        </field>
+    </record>
+
+    <record id="view_cloudlaundry_purchase_search" model="ir.ui.view">
+        <field name="name">cloudlaundry.purchase.order.search</field>
+        <field name="model">purchase.order</field>
+        <field name="arch" type="xml">
+            <search string="Pesanan Pembelian">
+                <field name="name" string="Nomor PO"/>
+                <field name="partner_id" string="Supplier"/>
+                <field name="x_id_cabang"/>
+                <filter string="Draf" name="draf"
+                        domain="[('x_status_pembelian', '=', 'draf')]"/>
+                <filter string="Dipesan" name="dipesan"
+                        domain="[('x_status_pembelian', '=', 'dipesan')]"/>
+                <filter string="Diterima" name="diterima"
+                        domain="[('x_status_pembelian', '=', 'diterima')]"/>
+                <group expand="0" string="Kelompokkan">
+                    <filter string="Status" name="grup_status"
+                            context="{'group_by': 'x_status_pembelian'}"/>
+                    <filter string="Supplier" name="grup_supplier"
+                            context="{'group_by': 'partner_id'}"/>
+                    <filter string="Cabang" name="grup_cabang"
+                            context="{'group_by': 'x_id_cabang'}"/>
+                </group>
+            </search>
         </field>
     </record>
 
@@ -92,6 +132,7 @@
         <field name="res_model">purchase.order</field>
         <field name="view_mode">tree,form</field>
         <field name="view_id" ref="view_cloudlaundry_purchase_tree"/>
+        <field name="search_view_id" ref="view_cloudlaundry_purchase_search"/>
     </record>
 
     <record id="view_cloudlaundry_supplier_tree" model="ir.ui.view">
@@ -116,5 +157,213 @@
         <field name="view_id" ref="view_cloudlaundry_supplier_tree"/>
         <field name="domain">[('supplier_rank', '&gt;', 0)]</field>
         <field name="context">{'default_supplier_rank': 1}</field>
+    </record>
+
+    <!-- Stok bahan per cabang (FR-16). -->
+    <record id="view_cloudlaundry_stock_branch_tree" model="ir.ui.view">
+        <field name="name">cloudlaundry.stok_cabang.tree</field>
+        <field name="model">cloudlaundry.stok_cabang</field>
+        <field name="arch" type="xml">
+            <tree string="Stok Bahan per Cabang" create="0" edit="0" delete="0"
+                  decoration-danger="x_di_bawah_minimum">
+                <field name="x_id_cabang"/>
+                <field name="x_id_bahan"/>
+                <field name="x_kritis"/>
+                <field name="x_saldo"/>
+                <field name="x_id_satuan"/>
+                <field name="x_stok_minimum"/>
+                <field name="x_kekurangan" optional="show"/>
+                <field name="x_di_bawah_minimum" column_invisible="1"/>
+            </tree>
+        </field>
+    </record>
+
+    <record id="view_cloudlaundry_stock_branch_search" model="ir.ui.view">
+        <field name="name">cloudlaundry.stok_cabang.search</field>
+        <field name="model">cloudlaundry.stok_cabang</field>
+        <field name="arch" type="xml">
+            <search string="Stok Bahan per Cabang">
+                <field name="x_id_bahan"/>
+                <field name="x_id_cabang"/>
+                <filter string="Di Bawah Minimum" name="di_bawah_minimum"
+                        domain="[('x_di_bawah_minimum', '=', True)]"/>
+                <filter string="Bahan Kritis" name="kritis"
+                        domain="[('x_kritis', '=', True)]"/>
+                <group expand="0" string="Kelompokkan">
+                    <filter string="Cabang" name="grup_cabang"
+                            context="{'group_by': 'x_id_cabang'}"/>
+                    <filter string="Bahan" name="grup_bahan"
+                            context="{'group_by': 'x_id_bahan'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <record id="action_cloudlaundry_stok_cabang" model="ir.actions.act_window">
+        <field name="name">Stok Bahan per Cabang</field>
+        <field name="res_model">cloudlaundry.stok_cabang</field>
+        <field name="view_mode">tree</field>
+        <field name="view_id" ref="view_cloudlaundry_stock_branch_tree"/>
+        <field name="search_view_id" ref="view_cloudlaundry_stock_branch_search"/>
+        <field name="context">{'search_default_grup_cabang': 1}</field>
+    </record>
+
+    <!-- Pencatatan hitung fisik (FR-16). -->
+    <record id="view_cloudlaundry_hitung_fisik_form" model="ir.ui.view">
+        <field name="name">cloudlaundry.hitung_fisik.form</field>
+        <field name="model">cloudlaundry.hitung_fisik</field>
+        <field name="arch" type="xml">
+            <form string="Catat Hitung Fisik Stok Bahan">
+                <group>
+                    <group>
+                        <field name="x_id_cabang"/>
+                        <field name="x_jenis"/>
+                    </group>
+                    <group>
+                        <field name="x_tanggal"/>
+                        <field name="x_id_pemeriksa"/>
+                    </group>
+                </group>
+                <field name="x_baris_ids" nolabel="1">
+                    <tree editable="bottom" create="0" delete="0"
+                          decoration-warning="x_selisih != 0">
+                        <field name="x_id_bahan" readonly="1"/>
+                        <field name="x_id_satuan"/>
+                        <field name="x_stok_sistem"/>
+                        <field name="x_stok_fisik"/>
+                        <field name="x_selisih"/>
+                    </tree>
+                </field>
+                <footer>
+                    <button name="action_catat" type="object" string="Catat Hitung Fisik"
+                            class="btn-primary"/>
+                    <button string="Tutup" class="btn-secondary" special="cancel"/>
+                </footer>
+            </form>
+        </field>
+    </record>
+
+    <record id="action_cloudlaundry_hitung_fisik" model="ir.actions.act_window">
+        <field name="name">Catat Hitung Fisik</field>
+        <field name="res_model">cloudlaundry.hitung_fisik</field>
+        <field name="view_mode">form</field>
+        <field name="target">new</field>
+    </record>
+
+    <record id="action_cloudlaundry_stok_minimum" model="ir.actions.act_window">
+        <field name="name">Peringatan Stok Minimum</field>
+        <field name="res_model">cloudlaundry.stok_cabang</field>
+        <field name="view_mode">tree</field>
+        <field name="view_id" ref="view_cloudlaundry_stock_branch_tree"/>
+        <field name="search_view_id" ref="view_cloudlaundry_stock_branch_search"/>
+        <field name="domain">[('x_di_bawah_minimum', '=', True)]</field>
+        <field name="context">{'search_default_grup_cabang': 1}</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">Semua stok di atas minimum</p>
+        </field>
+    </record>
+
+    <!-- Supplier (FR-17). -->
+    <record id="view_cloudlaundry_supplier_form" model="ir.ui.view">
+        <field name="name">cloudlaundry.supplier.form</field>
+        <field name="model">res.partner</field>
+        <field name="arch" type="xml">
+            <form string="Supplier">
+                <sheet>
+                    <group>
+                        <group>
+                            <field name="name" string="Nama Supplier"/>
+                            <field name="x_narahubung"/>
+                            <field name="supplier_rank" invisible="1"/>
+                        </group>
+                        <group>
+                            <field name="phone"/>
+                            <field name="mobile"/>
+                            <field name="email"/>
+                        </group>
+                    </group>
+                    <group string="Alamat">
+                        <field name="street"/>
+                        <field name="city"/>
+                    </group>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="action_cloudlaundry_suppliers_tree" model="ir.actions.act_window.view">
+        <field name="sequence" eval="1"/>
+        <field name="view_mode">tree</field>
+        <field name="view_id" ref="view_cloudlaundry_supplier_tree"/>
+        <field name="act_window_id" ref="action_cloudlaundry_suppliers"/>
+    </record>
+
+    <record id="action_cloudlaundry_suppliers_form" model="ir.actions.act_window.view">
+        <field name="sequence" eval="2"/>
+        <field name="view_mode">form</field>
+        <field name="view_id" ref="view_cloudlaundry_supplier_form"/>
+        <field name="act_window_id" ref="action_cloudlaundry_suppliers"/>
+    </record>
+
+    <!-- Cabang tujuan tampil di form PO bawaan Odoo. -->
+    <record id="view_cloudlaundry_purchase_form_inherit" model="ir.ui.view">
+        <field name="name">cloudlaundry.purchase.order.form.inherit</field>
+        <field name="model">purchase.order</field>
+        <field name="inherit_id" ref="purchase.purchase_order_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//header" position="inside">
+                <button name="terimaBarang" type="object" string="Terima Barang"
+                        class="btn-primary"
+                        invisible="state not in ('purchase', 'done') or x_status_pembelian == 'diterima'"/>
+            </xpath>
+            <field name="partner_id" position="after">
+                <field name="x_id_cabang" required="1"
+                       readonly="state not in ('draft', 'sent')"
+                       options="{'no_create': True}"/>
+            </field>
+        </field>
+    </record>
+
+    <!-- Riwayat harga per bahan per supplier (FR-17). -->
+    <record id="view_cloudlaundry_price_history_tree" model="ir.ui.view">
+        <field name="name">cloudlaundry.price.history.tree</field>
+        <field name="model">purchase.order.line</field>
+        <field name="arch" type="xml">
+            <tree string="Riwayat Harga" create="0" edit="0" delete="0">
+                <field name="date_order"/>
+                <field name="product_id"/>
+                <field name="partner_id" string="Supplier"/>
+                <field name="product_qty"/>
+                <field name="product_uom"/>
+                <field name="price_unit"/>
+            </tree>
+        </field>
+    </record>
+
+    <record id="view_cloudlaundry_price_history_search" model="ir.ui.view">
+        <field name="name">cloudlaundry.price.history.search</field>
+        <field name="model">purchase.order.line</field>
+        <field name="arch" type="xml">
+            <search string="Riwayat Harga">
+                <field name="product_id" string="Bahan"/>
+                <field name="partner_id" string="Supplier"/>
+                <group expand="0" string="Kelompokkan">
+                    <filter string="Bahan" name="grup_bahan"
+                            context="{'group_by': 'product_id'}"/>
+                    <filter string="Supplier" name="grup_supplier"
+                            context="{'group_by': 'partner_id'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <record id="action_cloudlaundry_price_history" model="ir.actions.act_window">
+        <field name="name">Riwayat Harga</field>
+        <field name="res_model">purchase.order.line</field>
+        <field name="view_mode">tree</field>
+        <field name="view_id" ref="view_cloudlaundry_price_history_tree"/>
+        <field name="search_view_id" ref="view_cloudlaundry_price_history_search"/>
+        <field name="domain">[('order_id.state', 'in', ('purchase', 'done'))]</field>
+        <field name="context">{'search_default_grup_bahan': 1, 'search_default_grup_supplier': 1}</field>
     </record>
 </odoo>

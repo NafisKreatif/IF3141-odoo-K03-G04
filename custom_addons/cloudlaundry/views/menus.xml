@@ -37,8 +37,20 @@
               sequence="70" groups="cloudlaundry.group_cloudlaundry_admin,cloudlaundry.group_cloudlaundry_kepala_store,cloudlaundry.group_cloudlaundry_area_manager"/>
 
     <menuitem id="menu_cloudlaundry_stock" name="Stok Bahan"
+              parent="menu_cloudlaundry_root" action="action_cloudlaundry_stok_cabang"
+              sequence="80" groups="cloudlaundry.group_cloudlaundry_owner,cloudlaundry.group_cloudlaundry_area_manager,cloudlaundry.group_cloudlaundry_kepala_store,cloudlaundry.group_cloudlaundry_finance"/>
+
+    <menuitem id="menu_cloudlaundry_materials" name="Data Bahan"
               parent="menu_cloudlaundry_root" action="action_cloudlaundry_materials"
-              sequence="80" groups="cloudlaundry.group_cloudlaundry_kepala_store,cloudlaundry.group_cloudlaundry_finance"/>
+              sequence="82" groups="cloudlaundry.group_cloudlaundry_kepala_store,cloudlaundry.group_cloudlaundry_finance"/>
+
+    <menuitem id="menu_cloudlaundry_stock_minimum" name="Peringatan Stok Minimum"
+              parent="menu_cloudlaundry_root" action="action_cloudlaundry_stok_minimum"
+              sequence="84" groups="cloudlaundry.group_cloudlaundry_owner,cloudlaundry.group_cloudlaundry_area_manager,cloudlaundry.group_cloudlaundry_kepala_store,cloudlaundry.group_cloudlaundry_finance"/>
+
+    <menuitem id="menu_cloudlaundry_hitung_fisik" name="Catat Hitung Fisik"
+              parent="menu_cloudlaundry_root" action="action_cloudlaundry_hitung_fisik"
+              sequence="88" groups="cloudlaundry.group_cloudlaundry_kepala_store,cloudlaundry.group_cloudlaundry_finance"/>
 
     <menuitem id="menu_cloudlaundry_stock_adjustments" name="Penyesuaian Stok"
               parent="menu_cloudlaundry_root" action="action_cloudlaundry_stock_adjustments"
@@ -51,6 +63,10 @@
     <menuitem id="menu_cloudlaundry_suppliers" name="Daftar Supplier"
               parent="menu_cloudlaundry_root" action="action_cloudlaundry_suppliers"
               sequence="105" groups="cloudlaundry.group_cloudlaundry_finance"/>
+
+    <menuitem id="menu_cloudlaundry_price_history" name="Riwayat Harga"
+              parent="menu_cloudlaundry_root" action="action_cloudlaundry_price_history"
+              sequence="106" groups="cloudlaundry.group_cloudlaundry_finance,cloudlaundry.group_cloudlaundry_kepala_store"/>
 
     <menuitem id="menu_cloudlaundry_attendance" name="Check In / Check Out"
               parent="menu_cloudlaundry_root" action="action_cloudlaundry_attendance"

@@ -9,3 +9,5 @@ from . import test_pengantaran
 from . import test_data_master
 from . import test_impor
 from . import test_komplain
+from . import test_stok
+from . import test_pembelian
