@@ -132,5 +132,16 @@
             <field name="global" eval="True"/>
             <field name="domain_force">[('x_id_cabang', 'in', user.x_id_cabang.ids)] if user.x_peran in ('kepala_store', 'admin', 'staf_operasional', 'kurir') else [(1, '=', 1)]</field>
         </record>
+
+        <record id="rule_cloudlaundry_tugas_buat" model="ir.rule">
+            <field name="name">CloudLaundry: peran cabang boleh membuat dan mengubah tugas dan komplain</field>
+            <field name="model_id" ref="project.model_project_task"/>
+            <field name="domain_force">[(1, '=', 1)]</field>
+            <field name="groups" eval="[(4, ref('group_cloudlaundry_area_manager')), (4, ref('group_cloudlaundry_kepala_store')), (4, ref('group_cloudlaundry_admin')), (4, ref('group_cloudlaundry_staf_operasional')), (4, ref('group_cloudlaundry_admin_sistem'))]"/>
+            <field name="perm_read" eval="False"/>
+            <field name="perm_write" eval="True"/>
+            <field name="perm_unlink" eval="True"/>
+            <field name="perm_create" eval="True"/>
+        </record>
     </data>
 </odoo>

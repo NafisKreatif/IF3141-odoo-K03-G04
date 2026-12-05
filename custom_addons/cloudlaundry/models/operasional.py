@@ -643,6 +643,15 @@ class KasusKomplain(models.Model):
                     vals["x_id_pencatat"] = self.env.uid
                 if proyek and not vals.get("project_id"):
                     vals["project_id"] = proyek.id
+                if not vals.get("x_id_cabang") and vals.get("x_id_pesanan"):
+                    cabang_pesanan = (
+                        self.env["sale.order"]
+                        .sudo()
+                        .browse(vals["x_id_pesanan"])
+                        .warehouse_id
+                    )
+                    if cabang_pesanan:
+                        vals["x_id_cabang"] = cabang_pesanan.id
                 tanggapan, selesai = self._hitung_tenggat(vals["x_waktu_dicatat"])
                 if not vals.get("x_tenggat_tanggapan"):
                     vals["x_tenggat_tanggapan"] = tanggapan
