@@ -95,6 +95,13 @@
                         class="btn-secondary"
                         icon="fa-external-link"
                         invisible="not x_token_portal"/>
+                <button name="action_buka_tagihan_qris"
+                        type="object"
+                        string="Buka Tagihan QRIS"
+                        class="btn-secondary"
+                        icon="fa-qrcode"
+                        groups="cloudlaundry.group_cloudlaundry_admin"
+                        invisible="x_status_bayar != 'belum_lunas'"/>
                 <button name="action_catat_pembayaran_tunai"
                         type="object"
                         string="Catat Pembayaran Tunai"

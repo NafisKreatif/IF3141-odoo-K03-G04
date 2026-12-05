@@ -466,6 +466,23 @@ class Pesanan(models.Model):
             "target": "new",
         }
 
+    def action_buka_tagihan_qris(self):
+        self.ensure_one()
+        if not self.env.user.has_group("cloudlaundry.group_cloudlaundry_admin"):
+            raise AccessError(_("Hanya Admin yang dapat membuka tagihan QRIS."))
+        if self.x_status_bayar != "belum_lunas":
+            raise ValidationError(
+                _("Tagihan QRIS hanya tersedia untuk pesanan yang belum lunas.")
+            )
+        if not self.x_token_portal:
+            self.sudo().buatTautanStatus()
+        self.env["cloudlaundry.pembayaran"].buatTagihanQRIS(self)
+        return {
+            "type": "ir.actions.act_url",
+            "url": f"/cloudlaundry/pembayaran/{self.x_token_portal}",
+            "target": "new",
+        }
+
     def tampilkanStatusPortal(self):
         self.ensure_one()
         riwayat_records = (
@@ -1154,11 +1171,91 @@ class Pembayaran(models.Model):
         ),
     ]
 
-    def buatTagihanQRIS(self):
-        pass
+    @api.model
+    def buatTagihanQRIS(self, pesanan):
+        pesanan.ensure_one()
+        if not self.env.user.has_group("cloudlaundry.group_cloudlaundry_admin"):
+            raise AccessError(_("Hanya Admin yang dapat membuat tagihan QRIS."))
+        if pesanan.x_status_bayar != "belum_lunas":
+            raise ValidationError(
+                _("Tagihan QRIS hanya dapat dibuat untuk pesanan yang belum lunas.")
+            )
+
+        mata_uang = pesanan.currency_id
+        sisa_tagihan = mata_uang.round(self._hitung_sisa_tagihan(pesanan))
+        if mata_uang.is_zero(sisa_tagihan):
+            raise ValidationError(
+                _("Pesanan %(name)s tidak memiliki sisa tagihan.", name=pesanan.name)
+            )
+
+        pembayaran = self.search(
+            [
+                ("x_id_pesanan", "=", pesanan.id),
+                ("x_metode", "=", "qris"),
+                ("x_status", "=", "menunggu"),
+            ],
+            order="id desc",
+            limit=1,
+        )
+        if pembayaran:
+            pembayaran.write(
+                {
+                    "x_nominal": sisa_tagihan,
+                    "x_mata_uang_id": mata_uang.id,
+                }
+            )
+            return pembayaran
+
+        return self.create(
+            {
+                "x_id_pesanan": pesanan.id,
+                "x_metode": "qris",
+                "x_nominal": sisa_tagihan,
+                "x_mata_uang_id": mata_uang.id,
+                "x_ref_gateway": f"SIM-QRIS-{secrets.token_hex(12).upper()}",
+                "x_status": "menunggu",
+            }
+        )
 
     def verifikasiNotifikasi(self):
-        pass
+        self.ensure_one()
+        if self.x_metode != "qris":
+            raise ValidationError(_("Pembayaran ini bukan tagihan QRIS."))
+        if self.x_status == "berhasil":
+            return True
+        if self.x_status != "menunggu":
+            raise ValidationError(
+                _("Hanya pembayaran QRIS yang menunggu dapat diverifikasi.")
+            )
+
+        pesanan = self.x_id_pesanan
+        if pesanan.x_status_bayar != "belum_lunas":
+            raise ValidationError(
+                _("Pesanan %(name)s sudah lunas.", name=pesanan.name)
+            )
+        if self.x_mata_uang_id != pesanan.currency_id:
+            raise ValidationError(
+                _("Mata uang tagihan QRIS tidak sesuai dengan mata uang pesanan.")
+            )
+
+        sisa_tagihan = self._hitung_sisa_tagihan(pesanan)
+        if (
+            self.x_mata_uang_id.compare_amounts(self.x_nominal, 0) <= 0
+            or self.x_mata_uang_id.compare_amounts(self.x_nominal, sisa_tagihan)
+            != 0
+        ):
+            raise ValidationError(
+                _("Nominal QRIS harus sama dengan sisa tagihan pesanan.")
+            )
+
+        self.write(
+            {
+                "x_status": "berhasil",
+                "x_waktu": fields.Datetime.now(),
+            }
+        )
+        pesanan.write({"x_status_bayar": "lunas"})
+        return True
 
     def _hitung_sisa_tagihan(self, pesanan):
         pesanan.ensure_one()

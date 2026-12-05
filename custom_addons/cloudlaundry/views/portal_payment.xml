@@ -151,6 +151,106 @@
         <field name="is_published" eval="True"/>
     </record>
 
+    <template id="portal_payment_page" name="Tagihan QRIS CloudLaundry">
+        <t t-call="website.layout">
+            <div id="wrap" class="container px-2 px-sm-3 py-4 py-md-5">
+                <div class="row justify-content-center mx-0">
+                    <div class="col-12 col-md-8 col-lg-6 px-0 px-sm-2">
+                        <div class="card shadow-sm border-0">
+                            <div class="card-body p-3 p-sm-4">
+                                <span class="text-muted small fw-semibold d-block">
+                                    PORTAL PEMBAYARAN · CLOUDLAUNDRY
+                                </span>
+                                <h1 class="h3 mt-2 mb-1">Tagihan QRIS</h1>
+                                <p class="text-muted mb-3">
+                                    Nomor pesanan: <strong t-esc="order_name"/>
+                                </p>
+
+                                <div class="alert alert-warning" role="alert">
+                                    Simulasi pembayaran. QR ini bukan QRIS aktif dan
+                                    tidak dapat digunakan untuk transfer sungguhan.
+                                </div>
+
+                                <div class="border rounded p-3 mb-3 text-center">
+                                    <div class="text-muted small">Jumlah tagihan</div>
+                                    <div class="fs-2 fw-bold" t-esc="amount_display"/>
+                                    <div class="text-muted small" t-esc="currency_name"/>
+                                </div>
+
+                                <t t-if="payment_status == 'berhasil'">
+                                    <div class="alert alert-success mb-0" role="status">
+                                        Pembayaran berhasil diverifikasi. Pesanan berstatus
+                                        <strong>Lunas</strong>.
+                                    </div>
+                                </t>
+                                <t t-elif="order_paid">
+                                    <div class="alert alert-success mb-0" role="status">
+                                        Pesanan ini sudah berstatus <strong>Lunas</strong>.
+                                        Tidak perlu melakukan pembayaran lagi.
+                                    </div>
+                                </t>
+                                <t t-else="">
+                                    <div class="text-center mb-3">
+                                        <img t-att-src="'/cloudlaundry/pembayaran/%s/qris.png' % token"
+                                             alt="QRIS demonstrasi, bukan untuk pembayaran sungguhan"
+                                             class="img-fluid border rounded p-2"
+                                             style="max-width: 280px;"/>
+                                        <div class="small text-muted mt-2">
+                                            QRIS demonstrasi · bukan QR pembayaran aktif
+                                        </div>
+                                    </div>
+
+                                    <div class="d-grid gap-2">
+                                        <a t-att-href="'/cloudlaundry/pembayaran/%s/qris.png' % token"
+                                           class="btn btn-outline-primary"
+                                           download="qris-demonstrasi.png">
+                                            <i class="fa fa-download me-1"/> Download QRIS
+                                        </a>
+                                        <form t-att-action="'/cloudlaundry/pembayaran/%s/verifikasi' % token"
+                                              method="post">
+                                            <input type="hidden" name="csrf_token"
+                                                   t-att-value="request.csrf_token()"/>
+                                            <button type="submit" class="btn btn-primary w-100">
+                                                Verifikasi Pembayaran
+                                            </button>
+                                        </form>
+                                    </div>
+                                    <small class="text-muted d-block text-center mt-3">
+                                        Untuk simulasi, tombol verifikasi akan menandai pembayaran
+                                        sebagai berhasil dan melunasi pesanan.
+                                    </small>
+                                </t>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </t>
+    </template>
+
+    <template id="portal_payment_not_found" name="Tagihan QRIS Tidak Ditemukan">
+        <t t-call="website.layout">
+            <div id="wrap" class="container px-2 px-sm-3 py-4 py-md-5">
+                <div class="row justify-content-center mx-0">
+                    <div class="col-12 col-md-7 col-lg-5 px-0 px-sm-2">
+                        <div class="card shadow-sm border-0">
+                            <div class="card-body p-3 p-sm-4 text-center">
+                                <span class="text-muted small fw-semibold d-block">
+                                    PORTAL PEMBAYARAN · CLOUDLAUNDRY
+                                </span>
+                                <h1 class="h4 mt-2 mb-2">Tagihan Tidak Ditemukan</h1>
+                                <p class="text-muted mb-0">
+                                    Tautan tagihan tidak valid atau tagihan QRIS belum tersedia.
+                                    Minta Admin untuk membuka tagihan dari pesanan.
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </t>
+    </template>
+
     <record id="view_cloudlaundry_payment_tree" model="ir.ui.view">
         <field name="name">cloudlaundry.payment.tree</field>
         <field name="model">cloudlaundry.pembayaran</field>
