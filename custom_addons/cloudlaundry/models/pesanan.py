@@ -1,10 +1,13 @@
 import base64
+import math
 import os
 import secrets
 from datetime import timedelta
 
 from odoo import _, api, fields, models
-from odoo.exceptions import ValidationError
+from odoo.exceptions import AccessError, ValidationError
+
+from .master_data import hari_ini_lokal, rentang_hari_utc
 
 TAHAP_URUTAN = [
     "diterima",
@@ -76,6 +79,10 @@ class Pesanan(models.Model):
         default="belum_lunas",
         required=True,
         tracking=True,
+    )
+    x_lama_tunggakan = fields.Char(
+        string="Lama Tunggakan",
+        compute="_compute_x_lama_tunggakan",
     )
     x_waktu_diterima = fields.Datetime(
         string="Waktu Diterima",
@@ -162,6 +169,29 @@ class Pesanan(models.Model):
             else:
                 order.x_perkiraan_selesai = False
 
+    @api.depends("x_status_bayar", "x_waktu_diterima")
+    def _compute_x_lama_tunggakan(self):
+        sekarang = fields.Datetime.now()
+        for order in self:
+            if order.x_status_bayar != "belum_lunas" or not order.x_waktu_diterima:
+                order.x_lama_tunggakan = False
+                continue
+
+            total_menit = max(
+                int((sekarang - order.x_waktu_diterima).total_seconds() // 60),
+                0,
+            )
+            hari, sisa_menit = divmod(total_menit, 24 * 60)
+            jam, menit = divmod(sisa_menit, 60)
+            bagian = []
+            if hari:
+                bagian.append(f"{hari} hari")
+            if jam:
+                bagian.append(f"{jam} jam")
+            if menit or not bagian:
+                bagian.append(f"{menit} menit")
+            order.x_lama_tunggakan = " ".join(bagian)
+
     @api.depends("x_token_portal")
     def _compute_x_url_portal(self):
         base_url = (
@@ -230,6 +260,35 @@ class Pesanan(models.Model):
         return orders
 
     def write(self, vals):
+        if "x_status_bayar" in vals:
+            payment_model = self.env["cloudlaundry.pembayaran"]
+            status_baru = vals["x_status_bayar"]
+            for order in self:
+                if order.x_status_bayar == "lunas" and status_baru != "lunas":
+                    raise ValidationError(
+                        _(
+                            "Status pembayaran pesanan %(name)s sudah Lunas dan tidak dapat dibatalkan tanpa proses pengembalian dana.",
+                            name=order.name,
+                        )
+                    )
+                if status_baru == "lunas" and order.x_status_bayar != "lunas":
+                    total_tagihan = order.hitungTagihan()
+                    if order.currency_id.is_zero(total_tagihan):
+                        raise ValidationError(
+                            _(
+                                "Tagihan pesanan %(name)s harus lebih dari nol.",
+                                name=order.name,
+                            )
+                        )
+                    sisa_tagihan = payment_model._hitung_sisa_tagihan(order)
+                    if not order.currency_id.is_zero(sisa_tagihan):
+                        raise ValidationError(
+                            _(
+                                "Pesanan %(name)s hanya dapat ditandai Lunas setelah seluruh sisa tagihan dibayar.",
+                                name=order.name,
+                            )
+                        )
+
         if "x_tahap" not in vals:
             return super().write(vals)
 
@@ -309,6 +368,11 @@ class Pesanan(models.Model):
         if len(self) == 1:
             return self.amount_total
         return sum(self.mapped("amount_total"))
+
+    def action_catat_pembayaran_tunai(self):
+        self.ensure_one()
+        self.env["cloudlaundry.pembayaran"].catatTunai(self)
+        return {"type": "ir.actions.client", "tag": "reload"}
 
     def perbaruiTahap(self, tahap_baru=None):
         if tahap_baru is None:
@@ -399,6 +463,23 @@ class Pesanan(models.Model):
         return {
             "type": "ir.actions.act_url",
             "url": f"/cloudlaundry/status/{self.x_token_portal}",
+            "target": "new",
+        }
+
+    def action_buka_tagihan_qris(self):
+        self.ensure_one()
+        if not self.env.user.has_group("cloudlaundry.group_cloudlaundry_admin"):
+            raise AccessError(_("Hanya Admin yang dapat membuka tagihan QRIS."))
+        if self.x_status_bayar != "belum_lunas":
+            raise ValidationError(
+                _("Tagihan QRIS hanya tersedia untuk pesanan yang belum lunas.")
+            )
+        if not self.x_token_portal:
+            self.sudo().buatTautanStatus()
+        self.env["cloudlaundry.pembayaran"].buatTagihanQRIS(self)
+        return {
+            "type": "ir.actions.act_url",
+            "url": f"/cloudlaundry/pembayaran/{self.x_token_portal}",
             "target": "new",
         }
 
@@ -805,14 +886,239 @@ class Pengantaran(models.Model):
     )
     x_waktu_update = fields.Datetime(string="Waktu Update")
 
+    _STATUS_BERIKUTNYA = {
+        "dijadwalkan": "dijemput",
+        "dijemput": "dalam_perjalanan",
+        "dalam_perjalanan": "diterima",
+    }
+
+    def _pengguna_pengelola_jadwal(self):
+        return self.env.user.has_group(
+            "cloudlaundry.group_cloudlaundry_admin"
+        ) or self.env.user.has_group("cloudlaundry.group_cloudlaundry_kepala_store")
+
     def jadwalkan(self):
-        pass
+        self.ensure_one()
+        if not self._pengguna_pengelola_jadwal():
+            raise AccessError(
+                _("Hanya Admin atau Kepala Store yang dapat menjadwalkan kurir.")
+            )
+        if self.x_status != "dijadwalkan":
+            raise ValidationError(
+                _("Jadwal hanya dapat dikonfirmasi sebelum kurir mulai bertugas.")
+            )
+        if not self.x_id_kurir or not self.x_jadwal:
+            raise ValidationError(
+                _("Pilih kurir dan waktu jadwal sebelum mengonfirmasi pengantaran.")
+            )
+
+        pesanan = self.x_id_pesanan
+        if self.x_jenis == "jemput" and pesanan.x_tipe != "pickup":
+            raise ValidationError(
+                _("Penjemputan hanya dapat dijadwalkan untuk pesanan bertipe Pickup.")
+            )
+        if self.x_jenis == "antar":
+            if pesanan.x_tahap != "siap_antar":
+                raise ValidationError(
+                    _("Pengantaran hanya dapat dijadwalkan untuk pesanan Siap Antar.")
+                )
+            if pesanan.x_status_bayar != "lunas":
+                raise ValidationError(
+                    _("Pengantaran hanya dapat dijadwalkan setelah pesanan Lunas.")
+                )
+
+        duplikat = self.search(
+            [
+                ("id", "!=", self.id),
+                ("x_id_pesanan", "=", pesanan.id),
+                ("x_jenis", "=", self.x_jenis),
+                ("x_status", "!=", "diterima"),
+            ],
+            limit=1,
+        )
+        if duplikat:
+            raise ValidationError(
+                _(
+                    "Masih ada jadwal %(jenis)s aktif untuk pesanan %(pesanan)s.",
+                    jenis=self.x_jenis,
+                    pesanan=pesanan.name,
+                )
+            )
+
+        alamat = (
+            self.x_alamat
+            or pesanan.partner_id.x_alamat_jemput
+            or pesanan.partner_id.contact_address
+        )
+        if not alamat:
+            raise ValidationError(
+                _("Alamat harus diisi sebelum jadwal dikonfirmasi.")
+            )
+        self.write(
+            {
+                "x_alamat": alamat,
+                "x_waktu_update": fields.Datetime.now(),
+            }
+        )
+        return {
+            "type": "ir.actions.client",
+            "tag": "display_notification",
+            "params": {
+                "title": _("Jadwal dikonfirmasi"),
+                "message": _(
+                    "Jadwal kurir untuk %(pesanan)s siap dijalankan.",
+                    pesanan=pesanan.name,
+                ),
+                "type": "success",
+                "next": {"type": "ir.actions.client", "tag": "soft_reload"},
+            },
+        }
+
+    def write(self, vals):
+        field_jadwal = {
+            "x_id_pesanan",
+            "x_id_kurir",
+            "x_jenis",
+            "x_alamat",
+            "x_jadwal",
+        }
+        if field_jadwal.intersection(vals):
+            if not self._pengguna_pengelola_jadwal():
+                raise AccessError(
+                    _("Hanya Admin atau Kepala Store yang dapat mengubah jadwal kurir.")
+                )
+            if any(delivery.x_status != "dijadwalkan" for delivery in self):
+                raise ValidationError(
+                    _("Jadwal tidak dapat diubah setelah kurir mulai bertugas.")
+                )
+
+        if "x_status" in vals:
+            status_baru = vals["x_status"]
+            for delivery in self:
+                status_berikutnya = self._STATUS_BERIKUTNYA.get(delivery.x_status)
+                if (
+                    status_baru != delivery.x_status
+                    and status_baru != status_berikutnya
+                ):
+                    raise ValidationError(
+                        _(
+                            "Transisi status pengantaran dari %(lama)s ke %(baru)s tidak valid.",
+                            lama=delivery.x_status,
+                            baru=status_baru,
+                        )
+                    )
+            vals = dict(vals, x_waktu_update=fields.Datetime.now())
+
+        return super().write(vals)
 
     def perbaruiStatus(self):
-        pass
+        self.ensure_one()
+        if not self._pengguna_pengelola_jadwal():
+            karyawan = self.env.user.x_id_karyawan
+            if (
+                not self.env.user.has_group("cloudlaundry.group_cloudlaundry_kurir")
+                or not karyawan
+                or self.x_id_kurir != karyawan
+            ):
+                raise AccessError(
+                    _(
+                        "Hanya kurir yang ditugaskan atau pengelola yang dapat memperbarui status."
+                    )
+                )
+        if not self.x_waktu_update:
+            raise ValidationError(
+                _("Konfirmasi jadwal terlebih dahulu sebelum memperbarui status.")
+            )
 
-    def daftarHarian(self):
-        pass
+        status_baru = self._STATUS_BERIKUTNYA.get(self.x_status)
+        if not status_baru:
+            raise ValidationError(
+                _(
+                    "Pengantaran %(pesanan)s sudah diterima dan tidak memiliki status berikutnya.",
+                    pesanan=self.x_id_pesanan.name,
+                )
+            )
+        self.write({"x_status": status_baru})
+        label_status = dict(self._fields["x_status"].selection).get(status_baru)
+        return {
+            "type": "ir.actions.client",
+            "tag": "display_notification",
+            "params": {
+                "title": _("Status pengantaran diperbarui"),
+                "message": _(
+                    "Status %(pesanan)s sekarang: %(status)s.",
+                    pesanan=self.x_id_pesanan.name,
+                    status=label_status,
+                ),
+                "type": "success",
+                "next": {"type": "ir.actions.client", "tag": "soft_reload"},
+            },
+        }
+
+    @api.model
+    def daftarHarian(self, tanggal=None, kurir=None):
+        tanggal = fields.Date.to_date(tanggal) if tanggal else hari_ini_lokal(self.env)
+        if not tanggal:
+            raise ValidationError(_("Tanggal daftar kurir tidak valid."))
+
+        awal, akhir = rentang_hari_utc(self.env, tanggal)
+        is_manager = self._pengguna_pengelola_jadwal()
+        is_kurir = self.env.user.has_group("cloudlaundry.group_cloudlaundry_kurir")
+        if is_kurir and not is_manager:
+            karyawan = self.env.user.x_id_karyawan
+            if not karyawan:
+                raise ValidationError(
+                    _("Akun kurir belum terhubung ke data karyawan.")
+                )
+            if kurir:
+                if getattr(kurir, "_name", None) == "hr.employee":
+                    kurir.ensure_one()
+                    kurir_id_diminta = kurir.id
+                else:
+                    try:
+                        kurir_id_diminta = int(kurir)
+                    except (TypeError, ValueError):
+                        raise ValidationError(_("Kurir yang dipilih tidak valid."))
+                if kurir_id_diminta != karyawan.id:
+                    raise AccessError(
+                        _("Kurir hanya dapat melihat jadwal miliknya sendiri.")
+                    )
+            kurir_id = karyawan.id
+        elif kurir:
+            if getattr(kurir, "_name", None) == "hr.employee":
+                kurir.ensure_one()
+                kurir_id = kurir.id
+            else:
+                try:
+                    kurir_id = int(kurir)
+                except (TypeError, ValueError):
+                    raise ValidationError(_("Kurir yang dipilih tidak valid."))
+            if not self.env["hr.employee"].browse(kurir_id).exists():
+                raise ValidationError(_("Kurir yang dipilih tidak ditemukan."))
+        else:
+            kurir_id = False
+
+        domain = [
+            ("x_jadwal", ">=", fields.Datetime.to_string(awal)),
+            ("x_jadwal", "<", fields.Datetime.to_string(akhir)),
+        ]
+
+        if kurir_id:
+            domain.append(("x_id_kurir", "=", kurir_id))
+
+        return {
+            "type": "ir.actions.act_window",
+            "name": _("Jemput dan Antar Hari Ini"),
+            "res_model": self._name,
+            "view_mode": "tree,form",
+            "search_view_id": self.env.ref(
+                "cloudlaundry.view_cloudlaundry_delivery_search"
+            ).id,
+            "domain": domain,
+            "context": {
+                "search_default_group_delivery_courier": 1,
+            },
+        }
 
 
 class Pembayaran(models.Model):
@@ -865,11 +1171,181 @@ class Pembayaran(models.Model):
         ),
     ]
 
-    def buatTagihanQRIS(self):
-        pass
+    @api.model
+    def buatTagihanQRIS(self, pesanan):
+        pesanan.ensure_one()
+        if not self.env.user.has_group("cloudlaundry.group_cloudlaundry_admin"):
+            raise AccessError(_("Hanya Admin yang dapat membuat tagihan QRIS."))
+        if pesanan.x_status_bayar != "belum_lunas":
+            raise ValidationError(
+                _("Tagihan QRIS hanya dapat dibuat untuk pesanan yang belum lunas.")
+            )
+
+        mata_uang = pesanan.currency_id
+        sisa_tagihan = mata_uang.round(self._hitung_sisa_tagihan(pesanan))
+        if mata_uang.is_zero(sisa_tagihan):
+            raise ValidationError(
+                _("Pesanan %(name)s tidak memiliki sisa tagihan.", name=pesanan.name)
+            )
+
+        pembayaran = self.search(
+            [
+                ("x_id_pesanan", "=", pesanan.id),
+                ("x_metode", "=", "qris"),
+                ("x_status", "=", "menunggu"),
+            ],
+            order="id desc",
+            limit=1,
+        )
+        if pembayaran:
+            pembayaran.write(
+                {
+                    "x_nominal": sisa_tagihan,
+                    "x_mata_uang_id": mata_uang.id,
+                }
+            )
+            return pembayaran
+
+        return self.create(
+            {
+                "x_id_pesanan": pesanan.id,
+                "x_metode": "qris",
+                "x_nominal": sisa_tagihan,
+                "x_mata_uang_id": mata_uang.id,
+                "x_ref_gateway": f"SIM-QRIS-{secrets.token_hex(12).upper()}",
+                "x_status": "menunggu",
+            }
+        )
 
     def verifikasiNotifikasi(self):
-        pass
+        self.ensure_one()
+        if self.x_metode != "qris":
+            raise ValidationError(_("Pembayaran ini bukan tagihan QRIS."))
+        if self.x_status == "berhasil":
+            return True
+        if self.x_status != "menunggu":
+            raise ValidationError(
+                _("Hanya pembayaran QRIS yang menunggu dapat diverifikasi.")
+            )
 
-    def catatTunai(self):
-        pass
+        pesanan = self.x_id_pesanan
+        if pesanan.x_status_bayar != "belum_lunas":
+            raise ValidationError(
+                _("Pesanan %(name)s sudah lunas.", name=pesanan.name)
+            )
+        if self.x_mata_uang_id != pesanan.currency_id:
+            raise ValidationError(
+                _("Mata uang tagihan QRIS tidak sesuai dengan mata uang pesanan.")
+            )
+
+        sisa_tagihan = self._hitung_sisa_tagihan(pesanan)
+        if (
+            self.x_mata_uang_id.compare_amounts(self.x_nominal, 0) <= 0
+            or self.x_mata_uang_id.compare_amounts(self.x_nominal, sisa_tagihan)
+            != 0
+        ):
+            raise ValidationError(
+                _("Nominal QRIS harus sama dengan sisa tagihan pesanan.")
+            )
+
+        self.write(
+            {
+                "x_status": "berhasil",
+                "x_waktu": fields.Datetime.now(),
+            }
+        )
+        pesanan.write({"x_status_bayar": "lunas"})
+        return True
+
+    def _hitung_sisa_tagihan(self, pesanan):
+        pesanan.ensure_one()
+        mata_uang = pesanan.currency_id
+        total_tagihan = mata_uang.round(pesanan.hitungTagihan())
+        pembayaran_berhasil = self.search(
+            [
+                ("x_id_pesanan", "=", pesanan.id),
+                ("x_status", "=", "berhasil"),
+            ]
+        )
+        if any(p.x_mata_uang_id != mata_uang for p in pembayaran_berhasil):
+            raise ValidationError(
+                _(
+                    "Mata uang pembayaran berhasil untuk pesanan %(name)s tidak sesuai dengan mata uang tagihannya.",
+                    name=pesanan.name,
+                )
+            )
+        if any(
+            mata_uang.compare_amounts(p.x_nominal, 0) <= 0
+            for p in pembayaran_berhasil
+        ):
+            raise ValidationError(
+                _(
+                    "Nominal pembayaran berhasil untuk pesanan %(name)s harus positif.",
+                    name=pesanan.name,
+                )
+            )
+
+        total_dibayar = mata_uang.round(
+            sum(pembayaran_berhasil.mapped("x_nominal"))
+        )
+        if mata_uang.compare_amounts(total_dibayar, total_tagihan) > 0:
+            raise ValidationError(
+                _(
+                    "Total pembayaran berhasil untuk pesanan %(name)s melebihi tagihannya.",
+                    name=pesanan.name,
+                )
+            )
+        return mata_uang.round(total_tagihan - total_dibayar)
+
+    @api.model
+    def catatTunai(self, pesanan, nominal=None):
+        pesanan.ensure_one()
+        if pesanan.x_status_bayar != "belum_lunas":
+            raise ValidationError(
+                _(
+                    "Pembayaran pesanan %(name)s tidak dapat dicatat karena sudah lunas.",
+                    name=pesanan.name,
+                )
+            )
+
+        mata_uang = pesanan.currency_id
+        sisa_tagihan = self._hitung_sisa_tagihan(pesanan)
+        if mata_uang.is_zero(sisa_tagihan):
+            raise ValidationError(
+                _("Pesanan %(name)s tidak memiliki sisa tagihan.", name=pesanan.name)
+            )
+        if nominal is None:
+            nominal = sisa_tagihan
+        elif isinstance(nominal, bool):
+            raise ValidationError(_("Nominal pembayaran tunai tidak valid."))
+        else:
+            try:
+                nominal = float(nominal)
+            except (TypeError, ValueError, OverflowError):
+                raise ValidationError(_("Nominal pembayaran tunai tidak valid."))
+
+        if not math.isfinite(nominal):
+            raise ValidationError(_("Nominal pembayaran tunai tidak valid."))
+        nominal = mata_uang.round(nominal)
+        if mata_uang.is_zero(nominal):
+            raise ValidationError(_("Nominal pembayaran tunai harus lebih dari nol."))
+        if mata_uang.compare_amounts(nominal, sisa_tagihan) != 0:
+            raise ValidationError(
+                _(
+                    "Nominal pembayaran tunai harus sama dengan sisa tagihan pesanan %(name)s.",
+                    name=pesanan.name,
+                )
+            )
+
+        pembayaran = self.create(
+            {
+                "x_id_pesanan": pesanan.id,
+                "x_metode": "tunai",
+                "x_nominal": nominal,
+                "x_mata_uang_id": pesanan.currency_id.id,
+                "x_status": "berhasil",
+                "x_waktu": fields.Datetime.now(),
+            }
+        )
+        pesanan.write({"x_status_bayar": "lunas"})
+        return pembayaran

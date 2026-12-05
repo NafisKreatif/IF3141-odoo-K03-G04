@@ -95,6 +95,20 @@
                         class="btn-secondary"
                         icon="fa-external-link"
                         invisible="not x_token_portal"/>
+                <button name="action_buka_tagihan_qris"
+                        type="object"
+                        string="Buka Tagihan QRIS"
+                        class="btn-secondary"
+                        icon="fa-qrcode"
+                        groups="cloudlaundry.group_cloudlaundry_admin"
+                        invisible="x_status_bayar != 'belum_lunas'"/>
+                <button name="action_catat_pembayaran_tunai"
+                        type="object"
+                        string="Catat Pembayaran Tunai"
+                        class="btn-primary"
+                        groups="cloudlaundry.group_cloudlaundry_admin"
+                        invisible="x_status_bayar != 'belum_lunas'"
+                        confirm="Konfirmasi bahwa pembayaran tunai untuk pesanan ini telah diterima?"/>
             </xpath>
             <xpath expr="//field[@name='partner_id']" position="after">
                 <field name="warehouse_id" string="Cabang"/>
@@ -102,7 +116,7 @@
                 <field name="x_tipe"/>
                 <field name="x_waktu_diterima"/>
                 <field name="x_perkiraan_selesai"/>
-                <field name="x_status_bayar"/>
+                <field name="x_status_bayar" readonly="1"/>
             </xpath>
             <xpath expr="//field[@name='order_line']/tree//field[@name='product_uom_qty']" position="after">
                 <field name="x_satuan_harga" string="Satuan" optional="show"/>
@@ -272,11 +286,27 @@
         </t>
     </template>
 
+    <record id="view_cloudlaundry_unpaid_orders_tree" model="ir.ui.view">
+        <field name="name">cloudlaundry.sale.order.unpaid.tree</field>
+        <field name="model">sale.order</field>
+        <field name="arch" type="xml">
+            <tree string="Daftar Pesanan Belum Dibayar" default_order="date_order desc">
+                <field name="name" string="ID Pesanan"/>
+                <field name="x_waktu_diterima"/>
+                <field name="partner_id" string="Pelanggan"/>
+                <field name="warehouse_id" string="Cabang"/>
+                <field name="currency_id" column_invisible="1"/>
+                <field name="amount_total" string="Total Tagihan" sum="Total"/>
+                <field name="x_lama_tunggakan"/>
+            </tree>
+        </field>
+    </record>
+
     <record id="action_cloudlaundry_unpaid_orders" model="ir.actions.act_window">
         <field name="name">Daftar Pesanan Belum Dibayar</field>
         <field name="res_model">sale.order</field>
         <field name="view_mode">tree,form</field>
-        <field name="view_id" ref="view_cloudlaundry_order_tree"/>
+        <field name="view_id" ref="view_cloudlaundry_unpaid_orders_tree"/>
         <field name="search_view_id" ref="view_cloudlaundry_order_search"/>
         <field name="domain">[('x_status_bayar', '=', 'belum_lunas')]</field>
     </record>

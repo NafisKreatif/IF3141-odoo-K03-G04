@@ -12,17 +12,21 @@
               parent="menu_cloudlaundry_root" action="action_cloudlaundry_portal_demo"
               sequence="25" groups="cloudlaundry.group_cloudlaundry_admin,cloudlaundry.group_cloudlaundry_staf_operasional,cloudlaundry.group_cloudlaundry_kurir"/>
 
-    <menuitem id="menu_cloudlaundry_payments" name="Tagihan QRIS (Demo)"
-              parent="menu_cloudlaundry_root" action="action_cloudlaundry_payments"
-              sequence="30" groups="cloudlaundry.group_cloudlaundry_admin,cloudlaundry.group_cloudlaundry_finance"/>
-
     <menuitem id="menu_cloudlaundry_unpaid" name="Pesanan Belum Dibayar"
               parent="menu_cloudlaundry_root" action="action_cloudlaundry_unpaid_orders"
-              sequence="40" groups="cloudlaundry.group_cloudlaundry_admin"/>
+              sequence="30" groups="cloudlaundry.group_cloudlaundry_admin"/>
 
-    <menuitem id="menu_cloudlaundry_deliveries" name="Jemput dan Antar"
+    <menuitem id="menu_cloudlaundry_payments" name="Tagihan"
+              parent="menu_cloudlaundry_root" action="action_cloudlaundry_payments"
+              sequence="40" groups="cloudlaundry.group_cloudlaundry_admin,cloudlaundry.group_cloudlaundry_finance"/>
+
+    <menuitem id="menu_cloudlaundry_deliveries" name="Jadwal Jemput dan Antar"
               parent="menu_cloudlaundry_root" action="action_cloudlaundry_deliveries"
-              sequence="50" groups="cloudlaundry.group_cloudlaundry_admin,cloudlaundry.group_cloudlaundry_kurir"/>
+              sequence="50" groups="cloudlaundry.group_cloudlaundry_admin"/>
+
+    <menuitem id="menu_cloudlaundry_deliveries_today" name="Jemput dan Antar Hari Ini"
+              parent="menu_cloudlaundry_root" action="action_cloudlaundry_deliveries_today"
+              sequence="52" groups="cloudlaundry.group_cloudlaundry_kurir"/>
 
     <menuitem id="menu_cloudlaundry_tasks" name="Penugasan Harian"
               parent="menu_cloudlaundry_root" action="action_cloudlaundry_tasks"
