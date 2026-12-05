@@ -255,7 +255,7 @@
         <field name="name">cloudlaundry.payment.tree</field>
         <field name="model">cloudlaundry.pembayaran</field>
         <field name="arch" type="xml">
-            <tree string="Tagihan QRIS (Demonstrasi)">
+            <tree string="Daftar Tagihan">
                 <field name="x_id_pesanan"/>
                 <field name="x_metode"/>
                 <field name="x_nominal" sum="Total"/>
@@ -270,7 +270,7 @@
         <field name="name">cloudlaundry.payment.form</field>
         <field name="model">cloudlaundry.pembayaran</field>
         <field name="arch" type="xml">
-            <form string="Tagihan">
+            <form string="Daftar Tagihan">
                 <sheet>
                     <!-- <div class="alert alert-warning" role="alert">
                         Demonstrasi saja. QRIS tidak terhubung ke payment gateway
@@ -305,7 +305,7 @@
     </record>
 
     <record id="action_cloudlaundry_payments" model="ir.actions.act_window">
-        <field name="name">Tagihan QRIS (Demonstrasi)</field>
+        <field name="name">Daftar Tagihan</field>
         <field name="res_model">cloudlaundry.pembayaran</field>
         <field name="view_mode">tree,form</field>
         <field name="view_id" ref="view_cloudlaundry_payment_tree"/>
