@@ -24,7 +24,7 @@
               parent="menu_cloudlaundry_root" action="action_cloudlaundry_deliveries"
               sequence="50" groups="cloudlaundry.group_cloudlaundry_admin"/>
 
-    <menuitem id="menu_cloudlaundry_deliveries" name="Jemput dan Antar Hari Ini"
+    <menuitem id="menu_cloudlaundry_deliveries_today" name="Jemput dan Antar Hari Ini"
               parent="menu_cloudlaundry_root" action="action_cloudlaundry_deliveries_today"
               sequence="52" groups="cloudlaundry.group_cloudlaundry_kurir"/>
 
