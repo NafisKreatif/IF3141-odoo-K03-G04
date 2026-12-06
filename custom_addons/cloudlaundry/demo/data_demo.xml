@@ -90,6 +90,7 @@
             <field name="x_jenis_layanan">reguler</field>
             <field name="x_satuan_harga">kg</field>
             <field name="x_durasi_jam">48</field>
+            <field name="taxes_id" eval="[(5, 0, 0)]"/>
         </record>
         <record id="layanan_express_kg" model="product.template">
             <field name="name">Cuci Express per Kg</field>
@@ -100,6 +101,7 @@
             <field name="x_jenis_layanan">express</field>
             <field name="x_satuan_harga">kg</field>
             <field name="x_durasi_jam">24</field>
+            <field name="taxes_id" eval="[(5, 0, 0)]"/>
         </record>
         <record id="layanan_kilat_kg" model="product.template">
             <field name="name">Cuci Kilat per Kg</field>
@@ -110,6 +112,7 @@
             <field name="x_jenis_layanan">kilat</field>
             <field name="x_satuan_harga">kg</field>
             <field name="x_durasi_jam">6</field>
+            <field name="taxes_id" eval="[(5, 0, 0)]"/>
         </record>
         <record id="layanan_setrika_pcs" model="product.template">
             <field name="name">Setrika per Pcs</field>
@@ -120,6 +123,7 @@
             <field name="x_jenis_layanan">satuan</field>
             <field name="x_satuan_harga">pcs</field>
             <field name="x_durasi_jam">24</field>
+            <field name="taxes_id" eval="[(5, 0, 0)]"/>
         </record>
         <record id="layanan_langganan" model="product.template">
             <field name="name">Paket Langganan Bulanan</field>
@@ -130,6 +134,7 @@
             <field name="x_jenis_layanan">langganan</field>
             <field name="x_satuan_harga">pcs</field>
             <field name="x_durasi_jam">720</field>
+            <field name="taxes_id" eval="[(5, 0, 0)]"/>
         </record>
 
         <!-- Bahan -->

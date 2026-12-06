@@ -220,6 +220,48 @@ class Layanan(models.Model):
             self._isi_durasi_default()
         return res
 
+    @api.model
+    def _konfigurasi_layanan_tanpa_pajak(self):
+        """Layanan CloudLaundry tidak dikenai pajak penjualan, sehingga total
+        tagihan sama dengan jumlah subtotal."""
+        company = (
+            self.env.ref("base.main_company", raise_if_not_found=False)
+            or self.env.company
+        ).sudo()
+        # Pajak penjualan default company menjadi nilai awal taxes_id produk baru.
+        if company.account_sale_tax_id:
+            company.account_sale_tax_id = False
+
+        layanan = (
+            self.sudo()
+            .with_context(active_test=False)
+            .search([("x_jenis_layanan", "!=", False), ("taxes_id", "!=", False)])
+        )
+        if layanan:
+            layanan.write({"taxes_id": [Command.clear()]})
+
+        # Baris pesanan seed (noupdate) sudah terlanjur membawa pajak dari
+        # instalasi sebelumnya. Hanya baris seed milik modul ini pada pesanan
+        # draft/sent yang dibersihkan; pesanan buatan pengguna tidak disentuh.
+        xmlid_baris = (
+            self.env["ir.model.data"]
+            .sudo()
+            .search([("module", "=", "cloudlaundry"), ("model", "=", "sale.order.line")])
+        )
+        baris_seed = (
+            self.env["sale.order.line"]
+            .sudo()
+            .browse(xmlid_baris.mapped("res_id"))
+            .exists()
+            .filtered(
+                lambda baris: baris.tax_id
+                and baris.order_id.state in ("draft", "sent")
+                and baris.product_id.product_tmpl_id.x_jenis_layanan
+            )
+        )
+        if baris_seed:
+            baris_seed.write({"tax_id": [Command.clear()]})
+
     def tambahLayanan(self):
         pass
 

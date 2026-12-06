@@ -1,4 +1,5 @@
 import base64
+import logging
 import math
 import os
 import secrets
@@ -8,6 +9,8 @@ from odoo import _, api, fields, models
 from odoo.exceptions import AccessError, ValidationError
 
 from .master_data import hari_ini_lokal, rentang_hari_utc
+
+_logger = logging.getLogger(__name__)
 
 TAHAP_URUTAN = [
     "diterima",
@@ -601,14 +604,26 @@ class Pesanan(models.Model):
             self.env.ref("base.main_company", raise_if_not_found=False)
             or self.env.company
         )
-        if (
-            company.currency_id != idr
-            and self.env["account.move.line"]
-            .sudo()
-            .search_count([("company_id", "=", company.id)])
-            == 0
-        ):
-            company.sudo().write({"currency_id": idr.id})
+        if company.currency_id != idr:
+            jumlah_jurnal = (
+                self.env["account.move.line"]
+                .sudo()
+                .search_count([("company_id", "=", company.id)])
+            )
+            if jumlah_jurnal:
+                # Odoo menolak mengganti mata uang company bila sudah ada jurnal.
+                # Jangan gagal diam-diam: tarif layanan akan tetap dikonversi
+                # dari mata uang company sampai database dibuat ulang.
+                _logger.warning(
+                    "CloudLaundry: mata uang company %s tetap %s karena sudah ada "
+                    "%s baris jurnal. Buat database baru lalu instal ulang modul "
+                    "agar tarif layanan dibaca sebagai Rupiah.",
+                    company.name,
+                    company.currency_id.name,
+                    jumlah_jurnal,
+                )
+            else:
+                company.sudo().write({"currency_id": idr.id})
 
         Pricelist = self.env["product.pricelist"].sudo().with_context(active_test=False)
         usd_pricelists = Pricelist.search([("name", "ilike", "Default USD")])
@@ -671,6 +686,7 @@ class TemplateBaganAkun(models.AbstractModel):
     def try_loading(self, template_code, company, install_demo=True):
         hasil = super().try_loading(template_code, company, install_demo=install_demo)
         self.env["sale.order"]._konfigurasi_mata_uang_rupiah()
+        self.env["product.template"]._konfigurasi_layanan_tanpa_pajak()
         return hasil
 
 
