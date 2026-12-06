@@ -25,11 +25,11 @@
                         <group>
                             <field name="name"/>
                             <field name="x_no_whatsapp"/>
-                            <field name="phone"/>
-                            <field name="email"/>
+                            <field name="x_alamat_jemput"/>
                         </group>
                         <group>
-                            <field name="x_alamat_jemput"/>
+                            <field name="phone"/>
+                            <field name="email"/>
                             <field name="street"/>
                             <field name="city"/>
                         </group>
@@ -44,6 +44,9 @@
         <field name="res_model">res.partner</field>
         <field name="view_mode">tree,form</field>
         <field name="view_id" ref="view_cloudlaundry_customer_tree"/>
+        <field name="view_ids" eval="[(5, 0, 0),
+            (0, 0, {'view_mode': 'tree', 'view_id': ref('view_cloudlaundry_customer_tree')}),
+            (0, 0, {'view_mode': 'form', 'view_id': ref('view_cloudlaundry_customer_form')})]"/>
         <field name="domain">[('customer_rank', '&gt;', 0)]</field>
         <field name="context">{'default_customer_rank': 1}</field>
     </record>
@@ -72,13 +75,13 @@
                     <group>
                         <group>
                             <field name="name"/>
-                            <field name="x_jenis_layanan"/>
-                            <field name="x_satuan_harga"/>
+                            <field name="active"/>
                         </group>
                         <group>
                             <field name="list_price"/>
+                            <field name="x_jenis_layanan" required="1"/>
+                            <field name="x_satuan_harga" required="1"/>
                             <field name="x_durasi_jam"/>
-                            <field name="active"/>
                         </group>
                     </group>
                 </sheet>
@@ -91,20 +94,83 @@
         <field name="res_model">product.template</field>
         <field name="view_mode">tree,form</field>
         <field name="view_id" ref="view_cloudlaundry_service_tree"/>
+        <field name="view_ids" eval="[(5, 0, 0),
+            (0, 0, {'view_mode': 'tree', 'view_id': ref('view_cloudlaundry_service_tree')}),
+            (0, 0, {'view_mode': 'form', 'view_id': ref('view_cloudlaundry_service_form')})]"/>
         <field name="domain">[('x_jenis_layanan', '!=', False)]</field>
         <field name="context">{'default_purchase_ok': False, 'default_detailed_type': 'service'}</field>
     </record>
 
+    <record id="view_cloudlaundry_impor_form" model="ir.ui.view">
+        <field name="name">cloudlaundry.impor.atur.kuliner.form</field>
+        <field name="model">cloudlaundry.impor_atur_kuliner</field>
+        <field name="arch" type="xml">
+            <form string="Impor Data Atur Kuliner">
+                <header>
+                    <button name="prosesImpor" type="object" string="Proses Impor"
+                            class="btn-primary" invisible="x_status == 'selesai'"/>
+                    <button name="imporLagi" type="object" string="Impor Berkas Lain"
+                            class="btn-primary" invisible="x_status != 'selesai'"/>
+                    <field name="x_status" widget="statusbar"/>
+                </header>
+                <sheet>
+                    <div class="alert alert-success" role="status"
+                         invisible="x_status != 'selesai' or x_jumlah_gagal or not x_jumlah_berhasil">
+                        Semua baris berhasil diimpor.
+                    </div>
+                    <div class="alert alert-warning" role="status"
+                         invisible="x_status != 'selesai' or not x_jumlah_gagal">
+                        Sebagian baris gagal diimpor. Baris yang berhasil sudah tersimpan. Perbaiki baris gagal di bawah, lalu unggah ulang hanya baris tersebut.
+                    </div>
+                    <group>
+                        <group string="Berkas">
+                            <field name="x_jenis_data" widget="radio"
+                                   readonly="x_status == 'selesai'"/>
+                            <field name="x_berkas" filename="x_nama_berkas"
+                                   readonly="x_status == 'selesai'"/>
+                            <field name="x_nama_berkas" invisible="1"/>
+                        </group>
+                        <group string="Hasil Impor" invisible="x_status != 'selesai'">
+                            <field name="x_jumlah_berhasil"/>
+                            <field name="x_jumlah_gagal"/>
+                        </group>
+                        <group string="Format Kolom" invisible="x_status == 'selesai'">
+                            <div colspan="2" class="text-muted">
+                                <p>CSV UTF-8 dengan pemisah koma atau titik koma. Baris pertama berisi nama kolom.</p>
+                                <p invisible="x_jenis_data != 'pelanggan'">
+                                    Kolom: <code>nama, no_whatsapp, alamat_jemput</code>.
+                                    Contoh: <a href="/cloudlaundry/static/sample/atur_kuliner_pelanggan.csv" download="">atur_kuliner_pelanggan.csv</a>
+                                </p>
+                                <p invisible="x_jenis_data != 'layanan'">
+                                    Kolom: <code>nama_layanan, jenis, satuan, tarif, durasi_jam</code>.
+                                    durasi_jam boleh kosong. Contoh: <a href="/cloudlaundry/static/sample/atur_kuliner_layanan.csv" download="">atur_kuliner_layanan.csv</a>
+                                </p>
+                            </div>
+                        </group>
+                    </group>
+                    <separator string="Rincian Baris Gagal"
+                               invisible="x_status != 'selesai' or not x_jumlah_gagal"/>
+                    <field name="x_baris_gagal_ids"
+                           invisible="x_status != 'selesai' or not x_jumlah_gagal">
+                        <tree>
+                            <field name="x_nomor_baris"/>
+                            <field name="x_isi"/>
+                            <field name="x_alasan"/>
+                        </tree>
+                    </field>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
     <record id="action_cloudlaundry_import" model="ir.actions.act_window">
         <field name="name">Impor Data Atur Kuliner</field>
-        <field name="res_model">res.partner</field>
-        <field name="view_mode">tree,form</field>
-        <field name="view_id" ref="view_cloudlaundry_customer_tree"/>
-        <field name="domain">[('customer_rank', '&gt;', 0)]</field>
-        <field name="context">{'import_file': True, 'default_customer_rank': 1}</field>
-        <field name="help" type="html">
-            <p class="o_view_nocontent_smiling_face">Pilih Impor dari daftar pelanggan.</p>
-            <p>Gunakan berkas CSV/XLS hasil ekspor Atur Kuliner dan tinjau pemetaan kolom sebelum mengimpor.</p>
-        </field>
+        <field name="res_model">cloudlaundry.impor_atur_kuliner</field>
+        <field name="view_mode">form</field>
+        <field name="view_id" ref="view_cloudlaundry_impor_form"/>
+        <field name="target">current</field>
+        <field name="domain" eval="False"/>
+        <field name="context">{}</field>
+        <field name="help" eval="False"/>
     </record>
 </odoo>

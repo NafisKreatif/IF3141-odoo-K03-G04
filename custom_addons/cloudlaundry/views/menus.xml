@@ -8,21 +8,25 @@
               parent="menu_cloudlaundry_root" action="action_cloudlaundry_orders"
               sequence="10" groups="cloudlaundry.group_cloudlaundry_admin,cloudlaundry.group_cloudlaundry_staf_operasional,cloudlaundry.group_cloudlaundry_kepala_store"/>
 
-    <menuitem id="menu_cloudlaundry_portal_demo" name="Portal Status (Demo)"
+    <!-- <menuitem id="menu_cloudlaundry_portal_demo" name="Portal Status (Demo)"
               parent="menu_cloudlaundry_root" action="action_cloudlaundry_portal_demo"
-              sequence="25" groups="cloudlaundry.group_cloudlaundry_admin,cloudlaundry.group_cloudlaundry_staf_operasional,cloudlaundry.group_cloudlaundry_kurir"/>
-
-    <menuitem id="menu_cloudlaundry_payments" name="Tagihan QRIS (Demo)"
-              parent="menu_cloudlaundry_root" action="action_cloudlaundry_payments"
-              sequence="30" groups="cloudlaundry.group_cloudlaundry_admin,cloudlaundry.group_cloudlaundry_finance"/>
+              sequence="25" groups="cloudlaundry.group_cloudlaundry_admin,cloudlaundry.group_cloudlaundry_staf_operasional,cloudlaundry.group_cloudlaundry_kurir"/> -->
 
     <menuitem id="menu_cloudlaundry_unpaid" name="Pesanan Belum Dibayar"
               parent="menu_cloudlaundry_root" action="action_cloudlaundry_unpaid_orders"
-              sequence="40" groups="cloudlaundry.group_cloudlaundry_admin"/>
+              sequence="30" groups="cloudlaundry.group_cloudlaundry_admin"/>
 
-    <menuitem id="menu_cloudlaundry_deliveries" name="Jemput dan Antar"
+    <menuitem id="menu_cloudlaundry_payments" name="Tagihan"
+              parent="menu_cloudlaundry_root" action="action_cloudlaundry_payments"
+              sequence="40" groups="cloudlaundry.group_cloudlaundry_admin,cloudlaundry.group_cloudlaundry_finance"/>
+
+    <menuitem id="menu_cloudlaundry_deliveries" name="Jadwal Jemput dan Antar"
               parent="menu_cloudlaundry_root" action="action_cloudlaundry_deliveries"
-              sequence="50" groups="cloudlaundry.group_cloudlaundry_admin,cloudlaundry.group_cloudlaundry_kurir"/>
+              sequence="50" groups="cloudlaundry.group_cloudlaundry_admin"/>
+
+    <menuitem id="menu_cloudlaundry_deliveries_today" name="Jemput dan Antar Hari Ini"
+              parent="menu_cloudlaundry_root" action="action_cloudlaundry_deliveries_today"
+              sequence="52" groups="cloudlaundry.group_cloudlaundry_kurir"/>
 
     <menuitem id="menu_cloudlaundry_tasks" name="Penugasan Harian"
               parent="menu_cloudlaundry_root" action="action_cloudlaundry_tasks"
@@ -33,8 +37,20 @@
               sequence="70" groups="cloudlaundry.group_cloudlaundry_admin,cloudlaundry.group_cloudlaundry_kepala_store,cloudlaundry.group_cloudlaundry_area_manager"/>
 
     <menuitem id="menu_cloudlaundry_stock" name="Stok Bahan"
+              parent="menu_cloudlaundry_root" action="action_cloudlaundry_stok_cabang"
+              sequence="80" groups="cloudlaundry.group_cloudlaundry_owner,cloudlaundry.group_cloudlaundry_area_manager,cloudlaundry.group_cloudlaundry_kepala_store,cloudlaundry.group_cloudlaundry_finance"/>
+
+    <menuitem id="menu_cloudlaundry_materials" name="Data Bahan"
               parent="menu_cloudlaundry_root" action="action_cloudlaundry_materials"
-              sequence="80" groups="cloudlaundry.group_cloudlaundry_kepala_store,cloudlaundry.group_cloudlaundry_finance"/>
+              sequence="82" groups="cloudlaundry.group_cloudlaundry_kepala_store,cloudlaundry.group_cloudlaundry_finance"/>
+
+    <menuitem id="menu_cloudlaundry_stock_minimum" name="Peringatan Stok Minimum"
+              parent="menu_cloudlaundry_root" action="action_cloudlaundry_stok_minimum"
+              sequence="84" groups="cloudlaundry.group_cloudlaundry_owner,cloudlaundry.group_cloudlaundry_area_manager,cloudlaundry.group_cloudlaundry_kepala_store,cloudlaundry.group_cloudlaundry_finance"/>
+
+    <menuitem id="menu_cloudlaundry_hitung_fisik" name="Catat Hitung Fisik"
+              parent="menu_cloudlaundry_root" action="action_cloudlaundry_hitung_fisik"
+              sequence="88" groups="cloudlaundry.group_cloudlaundry_kepala_store,cloudlaundry.group_cloudlaundry_finance"/>
 
     <menuitem id="menu_cloudlaundry_stock_adjustments" name="Penyesuaian Stok"
               parent="menu_cloudlaundry_root" action="action_cloudlaundry_stock_adjustments"
@@ -48,31 +64,59 @@
               parent="menu_cloudlaundry_root" action="action_cloudlaundry_suppliers"
               sequence="105" groups="cloudlaundry.group_cloudlaundry_finance"/>
 
+    <menuitem id="menu_cloudlaundry_price_history" name="Riwayat Harga"
+              parent="menu_cloudlaundry_root" action="action_cloudlaundry_price_history"
+              sequence="106" groups="cloudlaundry.group_cloudlaundry_finance,cloudlaundry.group_cloudlaundry_kepala_store"/>
+
     <menuitem id="menu_cloudlaundry_attendance" name="Check In / Check Out"
               parent="menu_cloudlaundry_root" action="action_cloudlaundry_attendance"
-              sequence="110" groups="cloudlaundry.group_cloudlaundry_hr,cloudlaundry.group_cloudlaundry_admin,cloudlaundry.group_cloudlaundry_kepala_store,cloudlaundry.group_cloudlaundry_staf_operasional,cloudlaundry.group_cloudlaundry_kurir"/>
+              sequence="110" groups="cloudlaundry.group_cloudlaundry_owner,cloudlaundry.group_cloudlaundry_area_manager,cloudlaundry.group_cloudlaundry_kepala_store,cloudlaundry.group_cloudlaundry_hr,cloudlaundry.group_cloudlaundry_finance,cloudlaundry.group_cloudlaundry_admin,cloudlaundry.group_cloudlaundry_staf_operasional,cloudlaundry.group_cloudlaundry_kurir,cloudlaundry.group_cloudlaundry_admin_sistem"/>
 
     <menuitem id="menu_cloudlaundry_attendance_report" name="Rekap Kehadiran"
               parent="menu_cloudlaundry_root" action="action_cloudlaundry_attendance_report"
               sequence="120" groups="cloudlaundry.group_cloudlaundry_hr"/>
 
-    <menuitem id="menu_cloudlaundry_dashboard" name="Dasbor KPI dan Laporan"
-              parent="menu_cloudlaundry_root" action="action_cloudlaundry_dashboard"
+    <menuitem id="menu_cloudlaundry_ekspor_rekap" name="Ekspor Rekap Kehadiran"
+              parent="menu_cloudlaundry_root" action="action_cloudlaundry_ekspor_rekap"
+              sequence="125" groups="cloudlaundry.group_cloudlaundry_hr"/>
+
+    <menuitem id="menu_cloudlaundry_dasbor_laporan" name="Dasbor KPI dan Laporan"
+              parent="menu_cloudlaundry_root"
               sequence="130" groups="cloudlaundry.group_cloudlaundry_owner,cloudlaundry.group_cloudlaundry_area_manager,cloudlaundry.group_cloudlaundry_kepala_store,cloudlaundry.group_cloudlaundry_finance"/>
 
-    <menuitem id="menu_cloudlaundry_users" name="Akun dan Hak Akses"
-              parent="menu_cloudlaundry_root" action="action_cloudlaundry_users"
-              sequence="140" groups="cloudlaundry.group_cloudlaundry_admin_sistem"/>
+    <menuitem id="menu_cloudlaundry_kpi" name="Dasbor KPI Bulanan"
+              parent="menu_cloudlaundry_dasbor_laporan" action="action_cloudlaundry_kpi"
+              sequence="10" groups="cloudlaundry.group_cloudlaundry_owner,cloudlaundry.group_cloudlaundry_area_manager,cloudlaundry.group_cloudlaundry_kepala_store,cloudlaundry.group_cloudlaundry_finance"/>
+
+    <menuitem id="menu_cloudlaundry_rekap_komplain" name="Rekap Komplain dan Cuci Ulang"
+              parent="menu_cloudlaundry_dasbor_laporan" action="action_cloudlaundry_rekap_komplain"
+              sequence="20" groups="cloudlaundry.group_cloudlaundry_owner,cloudlaundry.group_cloudlaundry_area_manager,cloudlaundry.group_cloudlaundry_kepala_store"/>
+
+    <menuitem id="menu_cloudlaundry_dashboard" name="Laporan Penjualan"
+              parent="menu_cloudlaundry_dasbor_laporan" action="action_cloudlaundry_dashboard"
+              sequence="30" groups="cloudlaundry.group_cloudlaundry_owner,cloudlaundry.group_cloudlaundry_area_manager,cloudlaundry.group_cloudlaundry_kepala_store,cloudlaundry.group_cloudlaundry_finance"/>
+
+    <menuitem id="menu_cloudlaundry_purchase_report" name="Laporan Pembelian"
+              parent="menu_cloudlaundry_dasbor_laporan" action="action_cloudlaundry_purchase_report"
+              sequence="40" groups="cloudlaundry.group_cloudlaundry_owner,cloudlaundry.group_cloudlaundry_kepala_store,cloudlaundry.group_cloudlaundry_finance"/>
+
+    <menuitem id="menu_cloudlaundry_data" name="Data"
+              parent="menu_cloudlaundry_root" sequence="140"
+              groups="cloudlaundry.group_cloudlaundry_admin,cloudlaundry.group_cloudlaundry_admin_sistem,cloudlaundry.group_cloudlaundry_finance"/>
 
     <menuitem id="menu_cloudlaundry_customers" name="Data Pelanggan"
-              parent="menu_cloudlaundry_root" action="action_cloudlaundry_customers"
-              sequence="150" groups="cloudlaundry.group_cloudlaundry_admin,cloudlaundry.group_cloudlaundry_admin_sistem"/>
+              parent="menu_cloudlaundry_data" action="action_cloudlaundry_customers"
+              sequence="10" groups="cloudlaundry.group_cloudlaundry_admin,cloudlaundry.group_cloudlaundry_admin_sistem"/>
 
     <menuitem id="menu_cloudlaundry_services" name="Layanan dan Tarif"
-              parent="menu_cloudlaundry_root" action="action_cloudlaundry_services"
-              sequence="160" groups="cloudlaundry.group_cloudlaundry_admin,cloudlaundry.group_cloudlaundry_admin_sistem"/>
+              parent="menu_cloudlaundry_data" action="action_cloudlaundry_services"
+              sequence="20" groups="cloudlaundry.group_cloudlaundry_admin,cloudlaundry.group_cloudlaundry_admin_sistem"/>
 
     <menuitem id="menu_cloudlaundry_import" name="Impor Data Atur Kuliner"
-              parent="menu_cloudlaundry_root" action="action_cloudlaundry_import"
-              sequence="170" groups="cloudlaundry.group_cloudlaundry_finance,cloudlaundry.group_cloudlaundry_admin_sistem"/>
+              parent="menu_cloudlaundry_data" action="action_cloudlaundry_import"
+              sequence="30" groups="cloudlaundry.group_cloudlaundry_finance,cloudlaundry.group_cloudlaundry_admin_sistem"/>
+
+    <menuitem id="menu_cloudlaundry_users" name="Akun dan Hak Akses"
+              parent="menu_cloudlaundry_data" action="action_cloudlaundry_users"
+              sequence="40" groups="cloudlaundry.group_cloudlaundry_admin_sistem"/>
 </odoo>

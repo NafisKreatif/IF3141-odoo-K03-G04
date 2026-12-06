@@ -75,4 +75,73 @@
             <field name="groups" eval="[(4, ref('group_cloudlaundry_kurir'))]"/>
         </record>
     </data>
+
+    <data noupdate="0">
+        <record id="rule_cloudlaundry_pesanan_cabang" model="ir.rule">
+            <field name="name">CloudLaundry: pesanan dibatasi ke cabang sendiri</field>
+            <field name="model_id" ref="sale.model_sale_order"/>
+            <field name="domain_force">[('warehouse_id', 'in', user.x_id_cabang.ids)]</field>
+            <field name="groups" eval="[(4, ref('group_cloudlaundry_kepala_store')), (4, ref('group_cloudlaundry_admin')), (4, ref('group_cloudlaundry_staf_operasional')), (4, ref('group_cloudlaundry_kurir'))]"/>
+        </record>
+
+        <record id="rule_cloudlaundry_pesanan_baris_cabang" model="ir.rule">
+            <field name="name">CloudLaundry: baris pesanan dibatasi ke cabang sendiri</field>
+            <field name="model_id" ref="sale.model_sale_order_line"/>
+            <field name="domain_force">[('order_id.warehouse_id', 'in', user.x_id_cabang.ids)]</field>
+            <field name="groups" eval="[(4, ref('group_cloudlaundry_kepala_store')), (4, ref('group_cloudlaundry_admin')), (4, ref('group_cloudlaundry_staf_operasional')), (4, ref('group_cloudlaundry_kurir'))]"/>
+        </record>
+
+        <record id="rule_cloudlaundry_pengantaran_cabang" model="ir.rule">
+            <field name="name">CloudLaundry: pengantaran dibatasi ke cabang sendiri</field>
+            <field name="model_id" ref="model_cloudlaundry_pengantaran"/>
+            <field name="domain_force">[('x_id_pesanan.warehouse_id', 'in', user.x_id_cabang.ids)]</field>
+            <field name="groups" eval="[(4, ref('group_cloudlaundry_kepala_store')), (4, ref('group_cloudlaundry_admin')), (4, ref('group_cloudlaundry_staf_operasional')), (4, ref('group_cloudlaundry_kurir'))]"/>
+        </record>
+
+        <record id="rule_cloudlaundry_pembayaran_cabang" model="ir.rule">
+            <field name="name">CloudLaundry: pembayaran dibatasi ke cabang sendiri</field>
+            <field name="model_id" ref="model_cloudlaundry_pembayaran"/>
+            <field name="domain_force">[('x_id_pesanan.warehouse_id', 'in', user.x_id_cabang.ids)]</field>
+            <field name="groups" eval="[(4, ref('group_cloudlaundry_kepala_store')), (4, ref('group_cloudlaundry_admin')), (4, ref('group_cloudlaundry_staf_operasional')), (4, ref('group_cloudlaundry_kurir'))]"/>
+        </record>
+
+        <record id="rule_cloudlaundry_riwayat_cabang" model="ir.rule">
+            <field name="name">CloudLaundry: riwayat status dibatasi ke cabang sendiri</field>
+            <field name="model_id" ref="model_cloudlaundry_riwayat_status"/>
+            <field name="domain_force">[('x_id_pesanan.warehouse_id', 'in', user.x_id_cabang.ids)]</field>
+            <field name="groups" eval="[(4, ref('group_cloudlaundry_kepala_store')), (4, ref('group_cloudlaundry_admin')), (4, ref('group_cloudlaundry_staf_operasional')), (4, ref('group_cloudlaundry_kurir'))]"/>
+        </record>
+
+        <record id="rule_cloudlaundry_karyawan_cabang" model="ir.rule">
+            <field name="name">CloudLaundry: karyawan dibatasi ke cabang sendiri</field>
+            <field name="model_id" ref="hr.model_hr_employee"/>
+            <field name="domain_force">['|', ('user_id', '=', user.id), ('x_id_cabang', 'in', user.x_id_cabang.ids)]</field>
+            <field name="groups" eval="[(4, ref('group_cloudlaundry_kepala_store')), (4, ref('group_cloudlaundry_admin')), (4, ref('group_cloudlaundry_staf_operasional')), (4, ref('group_cloudlaundry_kurir'))]"/>
+        </record>
+
+        <record id="rule_cloudlaundry_kehadiran_cabang" model="ir.rule">
+            <field name="name">CloudLaundry: kehadiran cabang untuk kepala store dan admin</field>
+            <field name="model_id" ref="hr_attendance.model_hr_attendance"/>
+            <field name="domain_force">[('x_id_cabang', 'in', user.x_id_cabang.ids)]</field>
+            <field name="groups" eval="[(4, ref('group_cloudlaundry_kepala_store')), (4, ref('group_cloudlaundry_admin'))]"/>
+        </record>
+
+        <record id="rule_cloudlaundry_tugas_cabang" model="ir.rule">
+            <field name="name">CloudLaundry: tugas dan komplain dibatasi ke cabang untuk peran cabang</field>
+            <field name="model_id" ref="project.model_project_task"/>
+            <field name="global" eval="True"/>
+            <field name="domain_force">[('x_id_cabang', 'in', user.x_id_cabang.ids)] if user.x_peran in ('kepala_store', 'admin', 'staf_operasional', 'kurir') else [(1, '=', 1)]</field>
+        </record>
+
+        <record id="rule_cloudlaundry_tugas_buat" model="ir.rule">
+            <field name="name">CloudLaundry: peran cabang boleh membuat dan mengubah tugas dan komplain</field>
+            <field name="model_id" ref="project.model_project_task"/>
+            <field name="domain_force">[(1, '=', 1)]</field>
+            <field name="groups" eval="[(4, ref('group_cloudlaundry_area_manager')), (4, ref('group_cloudlaundry_kepala_store')), (4, ref('group_cloudlaundry_admin')), (4, ref('group_cloudlaundry_staf_operasional')), (4, ref('group_cloudlaundry_admin_sistem'))]"/>
+            <field name="perm_read" eval="False"/>
+            <field name="perm_write" eval="True"/>
+            <field name="perm_unlink" eval="True"/>
+            <field name="perm_create" eval="True"/>
+        </record>
+    </data>
 </odoo>

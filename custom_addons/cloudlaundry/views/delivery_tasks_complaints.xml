@@ -13,7 +13,33 @@
                 <field name="x_id_kurir"/>
                 <field name="x_status" widget="badge"/>
                 <field name="x_waktu_update"/>
+                <button name="perbaruiStatus" type="object"
+                        string="Status Berikutnya" icon="fa-arrow-right"
+                        class="btn-link"
+                        groups="cloudlaundry.group_cloudlaundry_admin,cloudlaundry.group_cloudlaundry_kepala_store,cloudlaundry.group_cloudlaundry_kurir"
+                        invisible="x_status == 'diterima'"/>
             </tree>
+        </field>
+    </record>
+
+    <record id="view_cloudlaundry_delivery_search" model="ir.ui.view">
+        <field name="name">cloudlaundry.delivery.search</field>
+        <field name="model">cloudlaundry.pengantaran</field>
+        <field name="arch" type="xml">
+            <search string="Cari Jemput dan Antar">
+                <field name="x_id_pesanan"/>
+                <field name="x_id_kurir"/>
+                <field name="x_jenis"/>
+                <field name="x_status"/>
+                <group expand="0" string="Kelompokkan">
+                    <filter name="group_delivery_courier" string="Kurir"
+                            context="{'group_by': 'x_id_kurir'}"/>
+                    <filter name="group_delivery_type" string="Jenis"
+                            context="{'group_by': 'x_jenis'}"/>
+                    <filter name="group_delivery_status" string="Status"
+                            context="{'group_by': 'x_status'}"/>
+                </group>
+            </search>
         </field>
     </record>
 
@@ -22,18 +48,31 @@
         <field name="model">cloudlaundry.pengantaran</field>
         <field name="arch" type="xml">
             <form string="Jemput dan Antar">
+                <header>
+                    <button name="jadwalkan" type="object" string="Konfirmasi Jadwal"
+                            class="btn-primary"
+                            groups="cloudlaundry.group_cloudlaundry_admin,cloudlaundry.group_cloudlaundry_kepala_store"
+                            invisible="x_status != 'dijadwalkan' or x_waktu_update"/>
+                    <button name="perbaruiStatus" type="object"
+                            string="Perbarui Status"
+                            class="btn-primary"
+                            groups="cloudlaundry.group_cloudlaundry_admin,cloudlaundry.group_cloudlaundry_kepala_store,cloudlaundry.group_cloudlaundry_kurir"
+                            invisible="x_status == 'diterima'"/>
+                    <field name="x_status" widget="statusbar"
+                           statusbar_visible="dijadwalkan,dijemput,dalam_perjalanan,diterima"
+                           readonly="1"/>
+                </header>
                 <sheet>
                     <group>
                         <group>
-                            <field name="x_id_pesanan"/>
-                            <field name="x_jenis"/>
-                            <field name="x_alamat"/>
-                            <field name="x_jadwal"/>
+                            <field name="x_id_pesanan" readonly="x_status != 'dijadwalkan'"/>
+                            <field name="x_jenis" readonly="x_status != 'dijadwalkan'"/>
+                            <field name="x_alamat" readonly="x_status != 'dijadwalkan'"/>
+                            <field name="x_jadwal" readonly="x_status != 'dijadwalkan'"/>
                         </group>
                         <group>
-                            <field name="x_id_kurir"/>
-                            <field name="x_status"/>
-                            <field name="x_waktu_update"/>
+                            <field name="x_id_kurir" readonly="x_status != 'dijadwalkan'"/>
+                            <field name="x_waktu_update" readonly="1"/>
                         </group>
                     </group>
                 </sheet>
@@ -46,30 +85,59 @@
         <field name="res_model">cloudlaundry.pengantaran</field>
         <field name="view_mode">tree,form</field>
         <field name="view_id" ref="view_cloudlaundry_delivery_tree"/>
+        <field name="search_view_id" ref="view_cloudlaundry_delivery_search"/>
+        <field name="context">{'search_default_group_delivery_courier': 1}</field>
+    </record>
+
+    <record id="action_cloudlaundry_deliveries_today" model="ir.actions.server">
+        <field name="name">Jemput dan Antar Hari Ini</field>
+        <field name="model_id" ref="model_cloudlaundry_pengantaran"/>
+        <field name="state">code</field>
+        <field name="code">action = model.daftarHarian()</field>
     </record>
 
     <record id="view_cloudlaundry_task_kanban" model="ir.ui.view">
         <field name="name">cloudlaundry.task.kanban</field>
         <field name="model">project.task</field>
         <field name="arch" type="xml">
-            <kanban string="Papan Penugasan Harian" default_group_by="x_tahap">
+            <kanban string="Papan Penugasan Harian" default_group_by="x_tahap"
+                    quick_create="false" group_create="false" group_delete="false"
+                    group_edit="false" records_draggable="false">
                 <field name="name"/>
                 <field name="x_jenis_cloudlaundry"/>
                 <field name="x_id_cabang"/>
                 <field name="x_id_pic"/>
                 <field name="x_id_pesanan"/>
+                <field name="x_tanggal"/>
                 <field name="x_tahap"/>
                 <field name="x_jadwal_mulai"/>
                 <field name="x_jadwal_selesai"/>
                 <field name="x_status"/>
+                <field name="x_tertunda"/>
+                <field name="x_dobel"/>
                 <templates>
                     <t t-name="kanban-box">
-                        <div class="d-flex flex-column gap-1">
+                        <div class="oe_kanban_global_click d-flex flex-column gap-1">
                             <strong><field name="name"/></strong>
-                            <div><field name="x_id_pesanan"/></div>
-                            <div class="text-muted"><field name="x_id_cabang"/> · <field name="x_id_pic"/></div>
-                            <div><field name="x_status" widget="badge"/></div>
+                            <div><field name="x_id_pesanan"/> · <field name="x_tanggal"/></div>
+                            <div class="text-muted"><field name="x_id_cabang"/> · PIC: <field name="x_id_pic"/></div>
                             <div class="text-muted"><field name="x_jadwal_mulai"/> – <field name="x_jadwal_selesai"/></div>
+                            <div class="d-flex flex-wrap gap-1">
+                                <field name="x_status" widget="badge"
+                                       decoration-muted="x_status == 'belum_mulai'"
+                                       decoration-info="x_status == 'dikerjakan'"
+                                       decoration-success="x_status == 'selesai'"/>
+                                <span t-if="record.x_tertunda.raw_value" class="badge text-bg-danger">Tertunda</span>
+                                <span t-if="record.x_dobel.raw_value" class="badge text-bg-warning">Dobel</span>
+                            </div>
+                            <div>
+                                <button t-if="record.x_status.raw_value == 'belum_mulai'"
+                                        name="mulaiKerjakan" type="object"
+                                        class="btn btn-sm btn-primary">Mulai</button>
+                                <button t-if="record.x_status.raw_value == 'dikerjakan'"
+                                        name="tandaiSelesai" type="object"
+                                        class="btn btn-sm btn-success">Selesai</button>
+                            </div>
                         </div>
                     </t>
                 </templates>
@@ -81,9 +149,10 @@
         <field name="name">cloudlaundry.task.tree</field>
         <field name="model">project.task</field>
         <field name="arch" type="xml">
-            <tree string="Penugasan Harian">
+            <tree string="Penugasan Harian" decoration-danger="x_tertunda"
+                  decoration-warning="x_dobel and not x_tertunda">
                 <field name="name"/>
-                <field name="x_jenis_cloudlaundry"/>
+                <field name="x_jenis_cloudlaundry" column_invisible="1"/>
                 <field name="x_tanggal"/>
                 <field name="x_id_cabang"/>
                 <field name="x_id_pesanan"/>
@@ -91,8 +160,106 @@
                 <field name="x_id_pic"/>
                 <field name="x_jadwal_mulai"/>
                 <field name="x_jadwal_selesai"/>
-                <field name="x_status" widget="badge"/>
+                <field name="x_status" widget="badge"
+                       decoration-info="x_status == 'dikerjakan'"
+                       decoration-success="x_status == 'selesai'"/>
+                <field name="x_tertunda" widget="boolean" optional="show"/>
+                <field name="x_dobel" widget="boolean" optional="show"/>
             </tree>
+        </field>
+    </record>
+
+    <record id="view_cloudlaundry_task_form" model="ir.ui.view">
+        <field name="name">cloudlaundry.task.form</field>
+        <field name="model">project.task</field>
+        <field name="arch" type="xml">
+            <form string="Tugas Operasional">
+                <header>
+                    <button name="mulaiKerjakan" type="object" string="Mulai Kerjakan"
+                            class="btn-primary" invisible="x_status != 'belum_mulai'"/>
+                    <button name="tandaiSelesai" type="object" string="Tandai Selesai"
+                            class="btn-primary" invisible="x_status != 'dikerjakan'"/>
+                    <field name="x_status" widget="statusbar"
+                           statusbar_visible="belum_mulai,dikerjakan,selesai"/>
+                </header>
+                <sheet>
+                    <div class="alert alert-danger" role="alert" invisible="not x_tertunda">
+                        Tugas ini <strong>tertunda</strong>: jadwal selesai sudah lewat,
+                        tetapi tugas belum ditandai selesai.
+                    </div>
+                    <div class="alert alert-warning" role="alert" invisible="not x_dobel">
+                        Tugas ini <strong>berpotensi dobel</strong>: tahap dan pesanan yang
+                        sama juga dipegang PIC lain.
+                    </div>
+                    <div class="oe_title">
+                        <label for="name" string="Nama Tugas"/>
+                        <h1><field name="name" placeholder="Cuci pesanan S00001"/></h1>
+                    </div>
+                    <group>
+                        <group string="Pekerjaan">
+                            <field name="x_jenis_cloudlaundry" invisible="1"/>
+                            <field name="x_id_pesanan" required="1"/>
+                            <field name="x_tahap" required="1"/>
+                            <field name="x_id_cabang" required="1"/>
+                            <field name="x_tanggal" required="1"/>
+                        </group>
+                        <group string="PIC dan Jadwal">
+                            <field name="x_pic_tersedia_ids" invisible="1"/>
+                            <field name="x_id_pic"
+                                   domain="[('id', 'in', x_pic_tersedia_ids)]"
+                                   options="{'no_create': True}"
+                                   help="Hanya staf yang sudah check-in di cabang dan tanggal tugas."/>
+                            <field name="x_jadwal_mulai"/>
+                            <field name="x_jadwal_selesai"/>
+                            <field name="x_tertunda" invisible="1"/>
+                            <field name="x_dobel" invisible="1"/>
+                        </group>
+                    </group>
+                    <group>
+                        <field name="description" placeholder="Catatan tugas..."/>
+                    </group>
+                </sheet>
+                <div class="oe_chatter">
+                    <field name="message_follower_ids"/>
+                    <field name="message_ids"/>
+                </div>
+            </form>
+        </field>
+    </record>
+
+    <record id="view_cloudlaundry_task_search" model="ir.ui.view">
+        <field name="name">cloudlaundry.task.search</field>
+        <field name="model">project.task</field>
+        <field name="arch" type="xml">
+            <search string="Cari Tugas">
+                <field name="name"/>
+                <field name="x_id_pesanan"/>
+                <field name="x_id_pic"/>
+                <field name="x_id_cabang"/>
+                <filter name="filter_tugas_hari_ini" string="Hari Ini"
+                        domain="[('x_tanggal', '=', context_today().strftime('%Y-%m-%d'))]"/>
+                <filter name="filter_tugas_saya" string="Tugas Saya"
+                        domain="[('x_id_pic.user_id', '=', uid)]"/>
+                <separator/>
+                <filter name="filter_tugas_belum_selesai" string="Belum Selesai"
+                        domain="[('x_status', '!=', 'selesai')]"/>
+                <filter name="filter_tugas_tertunda" string="Tertunda"
+                        domain="[('x_tertunda', '=', True)]"/>
+                <filter name="filter_tugas_dobel" string="Berpotensi Dobel"
+                        domain="[('x_dobel', '=', True)]"/>
+                <group expand="0" string="Kelompokkan">
+                    <filter name="group_tugas_cabang" string="Cabang"
+                            context="{'group_by': 'x_id_cabang'}"/>
+                    <filter name="group_tugas_tanggal" string="Tanggal"
+                            context="{'group_by': 'x_tanggal:day'}"/>
+                    <filter name="group_tugas_tahap" string="Tahap"
+                            context="{'group_by': 'x_tahap'}"/>
+                    <filter name="group_tugas_status" string="Status"
+                            context="{'group_by': 'x_status'}"/>
+                    <filter name="group_tugas_pic" string="PIC"
+                            context="{'group_by': 'x_id_pic'}"/>
+                </group>
+            </search>
         </field>
     </record>
 
@@ -101,24 +268,103 @@
         <field name="res_model">project.task</field>
         <field name="view_mode">kanban,tree,form</field>
         <field name="view_id" ref="view_cloudlaundry_task_kanban"/>
+        <field name="search_view_id" ref="view_cloudlaundry_task_search"/>
         <field name="domain">[('x_jenis_cloudlaundry', '=', 'operasional'), ('x_id_pesanan', '!=', False)]</field>
-        <field name="context">{'group_by': 'x_tahap', 'default_x_jenis_cloudlaundry': 'operasional'}</field>
+        <field name="context">{'default_x_jenis_cloudlaundry': 'operasional'}</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">Belum ada tugas operasional</p>
+            <p>Buat kartu tugas per tahap (cuci, kering, setrika, kemas) dan pilih PIC
+               dari staf yang sudah check-in.</p>
+        </field>
+    </record>
+
+    <record id="action_cloudlaundry_tasks_kanban" model="ir.actions.act_window.view">
+        <field name="sequence" eval="1"/>
+        <field name="view_mode">kanban</field>
+        <field name="view_id" ref="view_cloudlaundry_task_kanban"/>
+        <field name="act_window_id" ref="action_cloudlaundry_tasks"/>
+    </record>
+
+    <record id="action_cloudlaundry_tasks_tree" model="ir.actions.act_window.view">
+        <field name="sequence" eval="2"/>
+        <field name="view_mode">tree</field>
+        <field name="view_id" ref="view_cloudlaundry_task_tree"/>
+        <field name="act_window_id" ref="action_cloudlaundry_tasks"/>
+    </record>
+
+    <record id="action_cloudlaundry_tasks_form" model="ir.actions.act_window.view">
+        <field name="sequence" eval="3"/>
+        <field name="view_mode">form</field>
+        <field name="view_id" ref="view_cloudlaundry_task_form"/>
+        <field name="act_window_id" ref="action_cloudlaundry_tasks"/>
     </record>
 
     <record id="view_cloudlaundry_complaint_tree" model="ir.ui.view">
         <field name="name">cloudlaundry.complaint.tree</field>
         <field name="model">project.task</field>
         <field name="arch" type="xml">
-            <tree string="Kasus Komplain">
+            <tree string="Kasus Komplain" decoration-danger="x_terlambat">
                 <field name="name" string="Nomor Kasus"/>
                 <field name="x_id_pesanan"/>
                 <field name="x_id_pic_komplain"/>
                 <field name="x_waktu_dicatat"/>
                 <field name="x_tenggat_tanggapan"/>
                 <field name="x_tenggat_selesai"/>
-                <field name="x_terlambat" widget="boolean_toggle"/>
+                <field name="x_terlambat" readonly="1"/>
                 <field name="x_status_komplain" widget="badge"/>
             </tree>
+        </field>
+    </record>
+
+    <record id="view_cloudlaundry_complaint_kanban" model="ir.ui.view">
+        <field name="name">cloudlaundry.complaint.kanban</field>
+        <field name="model">project.task</field>
+        <field name="arch" type="xml">
+            <!-- Kartu tidak bisa diseret: perpindahan status lewat tombol di form
+                 agar urutan status, PIC, dan hasil penyelesaian tervalidasi. -->
+            <kanban default_group_by="x_status_komplain" group_create="false"
+                    quick_create="false" records_draggable="false">
+                <field name="x_status_komplain"/>
+                <field name="x_terlambat"/>
+                <templates>
+                    <t t-name="kanban-box">
+                        <div class="oe_kanban_global_click">
+                            <strong><field name="name"/></strong>
+                            <div><field name="x_id_pesanan"/></div>
+                            <div class="text-muted"><field name="x_id_pic_komplain"/></div>
+                            <div class="text-muted">
+                                Tenggat: <field name="x_tenggat_selesai"/>
+                            </div>
+                            <div t-if="record.x_terlambat.raw_value"
+                                 class="badge text-bg-danger">Terlambat</div>
+                        </div>
+                    </t>
+                </templates>
+            </kanban>
+        </field>
+    </record>
+
+    <record id="view_cloudlaundry_complaint_search" model="ir.ui.view">
+        <field name="name">cloudlaundry.complaint.search</field>
+        <field name="model">project.task</field>
+        <field name="arch" type="xml">
+            <search string="Kasus Komplain">
+                <field name="name" string="Nomor Kasus"/>
+                <field name="x_id_pesanan"/>
+                <field name="x_id_pic_komplain"/>
+                <filter string="Terlambat" name="terlambat"
+                        domain="[('x_terlambat', '=', True)]"/>
+                <filter string="Belum Selesai" name="belum_selesai"
+                        domain="[('x_status_komplain', '!=', 'selesai')]"/>
+                <filter string="Cuci Ulang" name="cuci_ulang"
+                        domain="['|', ('x_pernah_cuci_ulang', '=', True), ('x_status_komplain', '=', 'cuci_ulang')]"/>
+                <group expand="0" string="Kelompokkan">
+                    <filter string="Status" name="grup_status"
+                            context="{'group_by': 'x_status_komplain'}"/>
+                    <filter string="Cabang" name="grup_cabang"
+                            context="{'group_by': 'x_id_cabang'}"/>
+                </group>
+            </search>
         </field>
     </record>
 
@@ -127,23 +373,36 @@
         <field name="model">project.task</field>
         <field name="arch" type="xml">
             <form string="Kasus Komplain">
+                <header>
+                    <button name="action_tanggapi" type="object" string="Tanggapi"
+                            class="btn-primary" invisible="x_status_komplain != 'baru'"/>
+                    <button name="action_tangani" type="object" string="Mulai Penanganan"
+                            class="btn-primary" invisible="x_status_komplain != 'ditanggapi'"/>
+                    <button name="action_cuci_ulang" type="object" string="Cuci Ulang"
+                            invisible="x_status_komplain != 'dalam_penanganan'"/>
+                    <button name="action_selesaikan" type="object" string="Selesaikan"
+                            class="btn-primary"
+                            invisible="x_status_komplain not in ('dalam_penanganan', 'cuci_ulang')"/>
+                    <field name="x_status_komplain" widget="statusbar"
+                           statusbar_visible="baru,ditanggapi,dalam_penanganan,cuci_ulang,selesai"/>
+                </header>
                 <sheet>
                     <div class="oe_title">
                         <label for="name" string="Nomor Kasus"/>
-                        <h1><field name="name" placeholder="KMP-2026-001"/></h1>
+                        <h1><field name="name" readonly="1" force_save="1"/></h1>
                     </div>
                     <group>
                         <group>
-                            <field name="x_id_pesanan"/>
-                            <field name="x_id_pencatat"/>
-                            <field name="x_id_pic_komplain"/>
-                            <field name="x_status_komplain"/>
+                            <field name="x_id_pesanan" required="1"/>
+                            <field name="x_id_cabang" readonly="1" force_save="1"/>
+                            <field name="x_id_pencatat" readonly="1"/>
+                            <field name="x_id_pic_komplain" readonly="x_status_komplain == 'selesai'"/>
                         </group>
                         <group>
-                            <field name="x_waktu_dicatat"/>
-                            <field name="x_tenggat_tanggapan"/>
-                            <field name="x_tenggat_selesai"/>
-                            <field name="x_terlambat"/>
+                            <field name="x_waktu_dicatat" readonly="1"/>
+                            <field name="x_tenggat_tanggapan" readonly="1"/>
+                            <field name="x_tenggat_selesai" readonly="1"/>
+                            <field name="x_terlambat" readonly="1"/>
                         </group>
                     </group>
                     <group>
@@ -151,7 +410,22 @@
                         <field name="x_lampiran_ids" widget="many2many_binary"/>
                         <field name="x_hasil_penyelesaian" placeholder="Hasil penanganan..."/>
                     </group>
+                    <notebook>
+                        <page string="Foto Barang" name="foto_barang">
+                            <field name="x_foto_pesanan_ids" readonly="1" nolabel="1">
+                                <tree string="Foto Barang Pesanan">
+                                    <field name="x_foto_preview" widget="image" options="{'size': [80, 80]}"/>
+                                    <field name="name" string="Nama Berkas"/>
+                                    <field name="create_date" string="Waktu Unggah"/>
+                                </tree>
+                            </field>
+                        </page>
+                    </notebook>
                 </sheet>
+                <div class="oe_chatter">
+                    <field name="message_follower_ids"/>
+                    <field name="message_ids"/>
+                </div>
             </form>
         </field>
     </record>
@@ -159,9 +433,31 @@
     <record id="action_cloudlaundry_complaints" model="ir.actions.act_window">
         <field name="name">Kasus Komplain</field>
         <field name="res_model">project.task</field>
-        <field name="view_mode">tree,form</field>
+        <field name="view_mode">tree,kanban,form</field>
         <field name="view_id" ref="view_cloudlaundry_complaint_tree"/>
+        <field name="search_view_id" ref="view_cloudlaundry_complaint_search"/>
         <field name="domain">[('x_jenis_cloudlaundry', '=', 'komplain'), ('x_id_pesanan', '!=', False)]</field>
-        <field name="context">{'default_x_jenis_cloudlaundry': 'komplain', 'default_x_status_komplain': 'baru'}</field>
+        <field name="context">{'default_x_jenis_cloudlaundry': 'komplain', 'default_x_status_komplain': 'baru', 'default_name': 'Baru'}</field>
+    </record>
+
+    <record id="action_cloudlaundry_complaints_tree" model="ir.actions.act_window.view">
+        <field name="sequence" eval="1"/>
+        <field name="view_mode">tree</field>
+        <field name="view_id" ref="view_cloudlaundry_complaint_tree"/>
+        <field name="act_window_id" ref="action_cloudlaundry_complaints"/>
+    </record>
+
+    <record id="action_cloudlaundry_complaints_kanban" model="ir.actions.act_window.view">
+        <field name="sequence" eval="2"/>
+        <field name="view_mode">kanban</field>
+        <field name="view_id" ref="view_cloudlaundry_complaint_kanban"/>
+        <field name="act_window_id" ref="action_cloudlaundry_complaints"/>
+    </record>
+
+    <record id="action_cloudlaundry_complaints_form" model="ir.actions.act_window.view">
+        <field name="sequence" eval="3"/>
+        <field name="view_mode">form</field>
+        <field name="view_id" ref="view_cloudlaundry_complaint_form"/>
+        <field name="act_window_id" ref="action_cloudlaundry_complaints"/>
     </record>
 </odoo>

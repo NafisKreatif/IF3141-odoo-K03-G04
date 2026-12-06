@@ -1,0 +1,57 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data noupdate="1">
+        <record id="karyawan_kurir_dipatiukur" model="hr.employee">
+            <field name="name">Rizky Maulana</field>
+            <field name="company_id" ref="base.main_company"/>
+            <field name="x_id_cabang" ref="cabang_dipatiukur"/>
+        </record>
+        <record id="akun_kurir_dipatiukur" model="res.users">
+            <field name="name">Rizky Maulana</field>
+            <field name="login">rizky.cloudlaundry@example.com</field>
+            <field name="email">rizky.cloudlaundry@example.com</field>
+            <field name="active" eval="True"/>
+            <field name="password">cloudlaundry123</field>
+            <field name="x_id_karyawan" ref="karyawan_kurir_dipatiukur"/>
+            <field name="x_peran">kurir</field>
+            <field name="groups_id" eval="[(6, 0, [ref('base.group_user'), ref('cloudlaundry.group_cloudlaundry_kurir')])]"/>
+        </record>
+        <record id="karyawan_kurir_dipatiukur" model="hr.employee">
+            <field name="user_id" ref="akun_kurir_dipatiukur"/>
+        </record>
+
+        <record id="pesanan_antar_dipatiukur" model="sale.order">
+            <field name="partner_id" ref="pelanggan_03"/>
+            <field name="warehouse_id" ref="cabang_dipatiukur"/>
+            <field name="x_id_admin" ref="base.user_admin"/>
+            <field name="x_tipe">pickup</field>
+            <field name="x_tahap">siap_antar</field>
+            <field name="x_status_bayar">lunas</field>
+            <field name="x_waktu_diterima" eval="DateTime.now().strftime('%Y-%m-%d %H:%M:%S')"/>
+            <field name="x_token_portal">cloudlaundry-demo-order-dipatiukur-ready</field>
+        </record>
+        <record id="detail_pesanan_antar_dipatiukur" model="sale.order.line">
+            <field name="order_id" ref="pesanan_antar_dipatiukur"/>
+            <field name="product_id" ref="layanan_express_kg_variant"/>
+            <field name="name">Cuci Express per Kg</field>
+            <field name="product_uom" ref="uom.product_uom_kgm"/>
+            <field name="product_uom_qty">3</field>
+            <field name="price_unit">12000</field>
+        </record>
+        <record id="riwayat_pesanan_antar_dipatiukur" model="cloudlaundry.riwayat_status">
+            <field name="x_id_pesanan" ref="pesanan_antar_dipatiukur"/>
+            <field name="x_tahap">siap_antar</field>
+            <field name="x_id_karyawan" ref="karyawan_03"/>
+            <field name="x_waktu" eval="DateTime.now().strftime('%Y-%m-%d %H:%M:%S')"/>
+        </record>
+        <record id="pengantaran_dipatiukur" model="cloudlaundry.pengantaran">
+            <field name="x_id_pesanan" ref="pesanan_antar_dipatiukur"/>
+            <field name="x_id_kurir" ref="karyawan_kurir_dipatiukur"/>
+            <field name="x_jenis">antar</field>
+            <field name="x_alamat">Jl. Tubagus Ismail No. 8, Bandung</field>
+            <field name="x_jadwal" eval="(DateTime.now() + timedelta(hours=1)).strftime('%Y-%m-%d %H:%M:%S')"/>
+            <field name="x_status">dijadwalkan</field>
+            <field name="x_waktu_update" eval="DateTime.now().strftime('%Y-%m-%d %H:%M:%S')"/>
+        </record>
+    </data>
+</odoo>

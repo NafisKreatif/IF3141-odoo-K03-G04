@@ -1,6 +1,115 @@
 <?xml version="1.0" encoding="utf-8"?>
 <odoo>
-    <!-- Portal status demonstrasi dan tagihan QRIS demonstrasi. -->
+    <!-- Portal status pesanan publik, portal status demonstrasi, dan tagihan QRIS demonstrasi. -->
+    <template id="portal_status_page" name="Portal Status Pesanan CloudLaundry">
+        <t t-call="website.layout">
+            <div id="wrap" class="container px-2 px-sm-3 py-3 py-md-5">
+                <div class="row justify-content-center mx-0">
+                    <div class="col-12 col-md-8 col-lg-6 px-0 px-sm-2">
+                        <div class="card shadow-sm border-0">
+                            <div class="card-body p-3 p-sm-4">
+                                <span class="text-muted small fw-semibold d-block">
+                                    PORTAL STATUS PESANAN · CLOUDLAUNDRY
+                                </span>
+                                <h1 class="h3 mt-2 mb-1 text-break" t-esc="status['order_name']"/>
+                                <p class="text-muted small mb-3 text-break">
+                                    Cabang: <strong t-esc="status['branch_name']"/>
+                                </p>
+
+                                <t t-if="status['is_donated']">
+                                    <div class="alert alert-warning mb-3" role="alert">
+                                        <div class="fw-bold">Status: Disumbangkan</div>
+                                        <small class="d-block mt-1">
+                                            Pesanan telah ditandai sebagai disumbangkan karena melewati batas waktu pengambilan.
+                                        </small>
+                                    </div>
+                                </t>
+                                <t t-else="">
+                                    <div class="alert alert-info mb-3" role="alert">
+                                        <div>
+                                            Tahap saat ini:
+                                            <strong t-esc="status['current_stage_label']"/>
+                                        </div>
+                                        <div>
+                                            Perkiraan selesai:
+                                            <strong t-esc="status['estimated_completion'] or '-'"/>
+                                        </div>
+                                        <t t-if="status['received_at']">
+                                            <small class="d-block mt-1 text-muted">
+                                                Diterima: <span t-esc="status['received_at']"/>
+                                            </small>
+                                        </t>
+                                    </div>
+                                </t>
+
+                                <h2 class="h6 text-uppercase text-muted mb-2">Progres Tahapan</h2>
+                                <ol class="list-group list-group-numbered mb-4">
+                                    <t t-foreach="status['steps']" t-as="step">
+                                        <li t-attf-class="list-group-item d-flex justify-content-between align-items-start gap-2 flex-wrap #{step['state'] == 'current' and 'list-group-item-primary fw-semibold' or (step['state'] == 'done' and 'list-group-item-success' or '')}">
+                                            <div class="me-auto text-break">
+                                                <span t-esc="step['label']"/>
+                                                <t t-if="step['timestamp']">
+                                                    <small class="d-block text-muted" t-esc="step['timestamp']"/>
+                                                </t>
+                                            </div>
+                                            <span t-if="step['state'] == 'done'" class="badge bg-success rounded-pill">
+                                                Selesai
+                                            </span>
+                                            <span t-elif="step['state'] == 'current'" class="badge bg-primary rounded-pill">
+                                                Saat Ini
+                                            </span>
+                                            <span t-else="" class="badge bg-secondary rounded-pill">
+                                                Menunggu
+                                            </span>
+                                        </li>
+                                    </t>
+                                </ol>
+
+                                <t t-if="status['history']">
+                                    <h2 class="h6 text-uppercase text-muted mb-2">Riwayat Waktu Tahap</h2>
+                                    <ul class="list-group list-group-flush mb-3">
+                                        <t t-foreach="status['history']" t-as="item">
+                                            <li class="list-group-item px-0 py-2 d-flex justify-content-between align-items-center gap-2 flex-wrap">
+                                                <span class="fw-semibold" t-esc="item['stage_label']"/>
+                                                <small class="text-muted" t-esc="item['timestamp']"/>
+                                            </li>
+                                        </t>
+                                    </ul>
+                                </t>
+
+                                <small class="text-muted d-block mt-3">
+                                    Demi privasi pelanggan, halaman status publik hanya menampilkan nomor pesanan, cabang, tahap pengerjaan, dan perkiraan selesai.
+                                </small>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </t>
+    </template>
+
+    <template id="portal_status_not_found" name="Portal Status Pesanan Tidak Ditemukan">
+        <t t-call="website.layout">
+            <div id="wrap" class="container px-2 px-sm-3 py-4 py-md-5">
+                <div class="row justify-content-center mx-0">
+                    <div class="col-12 col-md-7 col-lg-5 px-0 px-sm-2">
+                        <div class="card shadow-sm border-0">
+                            <div class="card-body p-3 p-sm-4 text-center">
+                                <span class="text-muted small fw-semibold d-block">
+                                    PORTAL STATUS PESANAN · CLOUDLAUNDRY
+                                </span>
+                                <h1 class="h4 mt-2 mb-2">Pesanan Tidak Ditemukan</h1>
+                                <p class="text-muted mb-0">
+                                    Tautan status pesanan tidak valid atau tidak tersedia. Pastikan Anda membuka tautan sesuai nota pesanan CloudLaundry.
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </t>
+    </template>
+
     <template id="portal_status_demo_page" name="Portal Status Pesanan (Demonstrasi)">
         <t t-call="website.layout">
             <div id="wrap" class="container py-5">
@@ -42,11 +151,111 @@
         <field name="is_published" eval="True"/>
     </record>
 
+    <template id="portal_payment_page" name="Tagihan QRIS CloudLaundry">
+        <t t-call="website.layout">
+            <div id="wrap" class="container px-2 px-sm-3 py-4 py-md-5">
+                <div class="row justify-content-center mx-0">
+                    <div class="col-12 col-md-8 col-lg-6 px-0 px-sm-2">
+                        <div class="card shadow-sm border-0">
+                            <div class="card-body p-3 p-sm-4">
+                                <span class="text-muted small fw-semibold d-block">
+                                    PORTAL PEMBAYARAN · CLOUDLAUNDRY
+                                </span>
+                                <h1 class="h3 mt-2 mb-1">Tagihan QRIS</h1>
+                                <p class="text-muted mb-3">
+                                    Nomor pesanan: <strong t-esc="order_name"/>
+                                </p>
+
+                                <div class="alert alert-warning" role="alert">
+                                    Simulasi pembayaran. QR ini bukan QRIS aktif dan
+                                    tidak dapat digunakan untuk transfer sungguhan.
+                                </div>
+
+                                <div class="border rounded p-3 mb-3 text-center">
+                                    <div class="text-muted small">Jumlah tagihan</div>
+                                    <div class="fs-2 fw-bold" t-esc="amount_display"/>
+                                    <div class="text-muted small" t-esc="currency_name"/>
+                                </div>
+
+                                <t t-if="payment_status == 'berhasil'">
+                                    <div class="alert alert-success mb-0" role="status">
+                                        Pembayaran berhasil diverifikasi. Pesanan berstatus
+                                        <strong>Lunas</strong>.
+                                    </div>
+                                </t>
+                                <t t-elif="order_paid">
+                                    <div class="alert alert-success mb-0" role="status">
+                                        Pesanan ini sudah berstatus <strong>Lunas</strong>.
+                                        Tidak perlu melakukan pembayaran lagi.
+                                    </div>
+                                </t>
+                                <t t-else="">
+                                    <div class="text-center mb-3">
+                                        <img t-att-src="'/cloudlaundry/pembayaran/%s/qris.png' % token"
+                                             alt="QRIS demonstrasi, bukan untuk pembayaran sungguhan"
+                                             class="img-fluid border rounded p-2"
+                                             style="max-width: 280px;"/>
+                                        <div class="small text-muted mt-2">
+                                            QRIS demonstrasi · bukan QR pembayaran aktif
+                                        </div>
+                                    </div>
+
+                                    <div class="d-grid gap-2">
+                                        <a t-att-href="'/cloudlaundry/pembayaran/%s/qris.png' % token"
+                                           class="btn btn-outline-primary"
+                                           download="qris-demonstrasi.png">
+                                            <i class="fa fa-download me-1"/> Download QRIS
+                                        </a>
+                                        <form t-att-action="'/cloudlaundry/pembayaran/%s/verifikasi' % token"
+                                              method="post">
+                                            <input type="hidden" name="csrf_token"
+                                                   t-att-value="request.csrf_token()"/>
+                                            <button type="submit" class="btn btn-primary w-100">
+                                                Verifikasi Pembayaran
+                                            </button>
+                                        </form>
+                                    </div>
+                                    <small class="text-muted d-block text-center mt-3">
+                                        Untuk simulasi, tombol verifikasi akan menandai pembayaran
+                                        sebagai berhasil dan melunasi pesanan.
+                                    </small>
+                                </t>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </t>
+    </template>
+
+    <template id="portal_payment_not_found" name="Tagihan QRIS Tidak Ditemukan">
+        <t t-call="website.layout">
+            <div id="wrap" class="container px-2 px-sm-3 py-4 py-md-5">
+                <div class="row justify-content-center mx-0">
+                    <div class="col-12 col-md-7 col-lg-5 px-0 px-sm-2">
+                        <div class="card shadow-sm border-0">
+                            <div class="card-body p-3 p-sm-4 text-center">
+                                <span class="text-muted small fw-semibold d-block">
+                                    PORTAL PEMBAYARAN · CLOUDLAUNDRY
+                                </span>
+                                <h1 class="h4 mt-2 mb-2">Tagihan Tidak Ditemukan</h1>
+                                <p class="text-muted mb-0">
+                                    Tautan tagihan tidak valid atau tagihan QRIS belum tersedia.
+                                    Minta Admin untuk membuka tagihan dari pesanan.
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </t>
+    </template>
+
     <record id="view_cloudlaundry_payment_tree" model="ir.ui.view">
         <field name="name">cloudlaundry.payment.tree</field>
         <field name="model">cloudlaundry.pembayaran</field>
         <field name="arch" type="xml">
-            <tree string="Tagihan QRIS (Demonstrasi)">
+            <tree string="Daftar Tagihan">
                 <field name="x_id_pesanan"/>
                 <field name="x_metode"/>
                 <field name="x_nominal" sum="Total"/>
@@ -61,12 +270,12 @@
         <field name="name">cloudlaundry.payment.form</field>
         <field name="model">cloudlaundry.pembayaran</field>
         <field name="arch" type="xml">
-            <form string="Tagihan QRIS (Demonstrasi)">
+            <form string="Daftar Tagihan">
                 <sheet>
-                    <div class="alert alert-warning" role="alert">
+                    <!-- <div class="alert alert-warning" role="alert">
                         Demonstrasi saja. QRIS tidak terhubung ke payment gateway
                         dan tidak dapat digunakan untuk membayar.
-                    </div>
+                    </div> -->
                     <group>
                         <group>
                             <field name="x_id_pesanan"/>
@@ -80,7 +289,7 @@
                             <field name="x_waktu"/>
                         </group>
                     </group>
-                    <div class="text-center p-4">
+                    <!-- <div class="text-center p-4">
                         <div class="alert alert-secondary d-inline-block">
                             KODE QR DEMONSTRASI · BUKAN QRIS AKTIF
                         </div>
@@ -89,14 +298,14 @@
                                  alt="Kode QR demonstrasi, bukan untuk pembayaran"
                                  class="img-fluid" style="max-width: 240px;"/>
                         </div>
-                    </div>
+                    </div> -->
                 </sheet>
             </form>
         </field>
     </record>
 
     <record id="action_cloudlaundry_payments" model="ir.actions.act_window">
-        <field name="name">Tagihan QRIS (Demonstrasi)</field>
+        <field name="name">Daftar Tagihan</field>
         <field name="res_model">cloudlaundry.pembayaran</field>
         <field name="view_mode">tree,form</field>
         <field name="view_id" ref="view_cloudlaundry_payment_tree"/>

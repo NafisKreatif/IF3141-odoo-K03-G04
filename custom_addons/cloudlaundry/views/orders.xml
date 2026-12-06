@@ -14,12 +14,20 @@
                 <field name="x_tahap" widget="badge"
                        decoration-info="x_tahap == 'diterima'"
                        decoration-warning="x_tahap in ('dicuci', 'dikeringkan', 'disetrika', 'dikemas')"
-                       decoration-success="x_tahap in ('siap_antar', 'selesai')"/>
+                       decoration-success="x_tahap in ('siap_antar', 'selesai')"
+                       decoration-muted="x_tahap == 'disumbangkan'"/>
                 <field name="x_status_bayar" widget="badge"
                        decoration-danger="x_status_bayar == 'belum_lunas'"
                        decoration-success="x_status_bayar == 'lunas'"/>
+                <field name="currency_id" column_invisible="1"/>
                 <field name="amount_total" string="Total Tagihan" sum="Total"/>
                 <field name="x_perkiraan_selesai"/>
+                <button name="action_tahap_berikutnya"
+                        type="object"
+                        string="Tahap Berikutnya"
+                        icon="fa-arrow-right"
+                        class="btn-link"
+                        invisible="x_tahap in ('selesai', 'disumbangkan')"/>
             </tree>
         </field>
     </record>
@@ -64,25 +72,106 @@
         <field name="model">sale.order</field>
         <field name="inherit_id" ref="sale.view_order_form"/>
         <field name="arch" type="xml">
+            <xpath expr="//header" position="inside">
+                <button name="action_tahap_berikutnya"
+                        type="object"
+                        string="Tahap Berikutnya"
+                        class="btn-primary"
+                        invisible="x_tahap in ('selesai', 'disumbangkan')"/>
+                <button name="action_tandai_disumbangkan"
+                        type="object"
+                        string="Tandai Disumbangkan"
+                        class="btn-warning"
+                        invisible="x_tahap != 'siap_antar'"
+                        confirm="Tandai pesanan ini sebagai Disumbangkan?"/>
+                <button name="terbitkanNota"
+                        type="object"
+                        string="Cetak Nota Digital"
+                        class="btn-secondary"
+                        icon="fa-print"/>
+                <button name="action_buka_portal"
+                        type="object"
+                        string="Buka Portal Status"
+                        class="btn-secondary"
+                        icon="fa-external-link"
+                        invisible="not x_token_portal"/>
+                <button name="action_buka_tagihan_qris"
+                        type="object"
+                        string="Buka Tagihan QRIS"
+                        class="btn-secondary"
+                        icon="fa-qrcode"
+                        groups="cloudlaundry.group_cloudlaundry_admin"
+                        invisible="x_status_bayar != 'belum_lunas'"/>
+                <button name="action_catat_pembayaran_tunai"
+                        type="object"
+                        string="Catat Pembayaran Tunai"
+                        class="btn-primary"
+                        groups="cloudlaundry.group_cloudlaundry_admin"
+                        invisible="x_status_bayar != 'belum_lunas'"
+                        confirm="Konfirmasi bahwa pembayaran tunai untuk pesanan ini telah diterima?"/>
+            </xpath>
             <xpath expr="//field[@name='partner_id']" position="after">
-                <field name="warehouse_id" groups="stock.group_stock_user"/>
-                <field name="x_id_admin"/>
+                <field name="warehouse_id" string="Cabang"/>
+                <field name="x_id_admin" readonly="1"/>
                 <field name="x_tipe"/>
+                <field name="x_waktu_diterima"/>
+                <field name="x_perkiraan_selesai"/>
+                <field name="x_status_bayar" readonly="1"/>
+            </xpath>
+            <xpath expr="//field[@name='order_line']/tree//field[@name='product_uom_qty']" position="after">
+                <field name="x_satuan_harga" string="Satuan" optional="show"/>
+            </xpath>
+            <xpath expr="//notebook" position="before">
+                <div class="mb-3">
+                    <field name="x_tahap" widget="statusbar"
+                           statusbar_visible="diterima,dicuci,dikeringkan,disetrika,dikemas,siap_antar,selesai"/>
+                </div>
             </xpath>
             <xpath expr="//notebook" position="inside">
                 <page string="Operasional Laundry" name="cloudlaundry_operations">
-                    <group>
-                        <group string="Tahap dan Pembayaran">
-                            <field name="x_tahap" widget="statusbar"
-                                   statusbar_visible="diterima,dicuci,dikeringkan,disetrika,dikemas,siap_antar,selesai"/>
-                            <field name="x_status_bayar"/>
-                            <field name="x_waktu_diterima"/>
-                            <field name="x_perkiraan_selesai"/>
-                        </group>
-                        <group string="Portal Status">
-                            <field name="x_token_portal" password="True"/>
-                        </group>
+                    <group string="Portal Status">
+                        <field name="x_url_portal" widget="CopyClipboardURL" readonly="1"/>
+                        <field name="x_token_portal" readonly="1"/>
                     </group>
+                    <group string="Riwayat Tahapan">
+                        <field name="x_riwayat_status_ids" nolabel="1" colspan="2" readonly="1">
+                            <tree create="0" edit="0" delete="0">
+                                <field name="x_waktu"/>
+                                <field name="x_tahap" widget="badge"
+                                       decoration-info="x_tahap == 'diterima'"
+                                       decoration-warning="x_tahap in ('dicuci', 'dikeringkan', 'disetrika', 'dikemas')"
+                                       decoration-success="x_tahap in ('siap_antar', 'selesai')"
+                                       decoration-muted="x_tahap == 'disumbangkan'"/>
+                                <field name="x_id_karyawan"/>
+                            </tree>
+                        </field>
+                    </group>
+                </page>
+                <page string="Foto Barang" name="cloudlaundry_photos">
+                    <field name="x_foto_barang_ids"
+                           context="{'default_x_id_pesanan': id, 'default_res_model': 'sale.order', 'default_res_id': id}">
+                        <tree string="Foto Barang">
+                            <field name="x_foto_preview" widget="image" options="{'size': [80, 80]}"/>
+                            <field name="name" string="Nama Berkas"/>
+                            <field name="mimetype" string="Tipe Berkas"/>
+                            <field name="create_uid" string="Diunggah Oleh"/>
+                            <field name="create_date" string="Waktu Unggah"/>
+                        </tree>
+                        <form string="Foto Barang">
+                            <sheet>
+                                <group>
+                                    <field name="name" invisible="1"/>
+                                    <field name="datas" filename="name" string="Berkas Foto" required="1"/>
+                                    <field name="mimetype" string="Tipe Berkas" readonly="1"/>
+                                    <field name="create_uid" string="Diunggah Oleh" readonly="1"/>
+                                    <field name="create_date" string="Waktu Unggah" readonly="1"/>
+                                </group>
+                                <group string="Pratinjau" invisible="not x_foto_preview">
+                                    <field name="x_foto_preview" widget="image" nolabel="1" readonly="1"/>
+                                </group>
+                            </sheet>
+                        </form>
+                    </field>
                 </page>
             </xpath>
         </field>
@@ -104,66 +193,120 @@
             <t t-foreach="docs" t-as="o">
                 <t t-call="web.external_layout">
                     <div class="page">
-                        <h2>Nota Pesanan CloudLaundry</h2>
-                        <div class="row mt-3 mb-3">
-                            <div class="col-6">
-                                <strong>ID Pesanan:</strong>
-                                <span t-field="o.name"/>
-                                <br/>
-                                <strong>Pelanggan:</strong>
-                                <span t-field="o.partner_id"/>
-                                <br/>
-                                <strong>Cabang:</strong>
-                                <span t-field="o.warehouse_id"/>
-                            </div>
-                            <div class="col-6">
-                                <strong>Waktu diterima:</strong>
-                                <span t-field="o.x_waktu_diterima"/>
-                                <br/>
-                                <strong>Tahap:</strong>
-                                <span t-field="o.x_tahap"/>
-                                <br/>
-                                <strong>Pembayaran:</strong>
-                                <span t-field="o.x_status_bayar"/>
-                            </div>
-                        </div>
-                        <table class="table table-sm">
+                        <h2 class="mb-3">Nota Pesanan CloudLaundry</h2>
+                        <table class="table table-borderless table-sm mb-3">
+                            <tbody>
+                                <tr>
+                                    <td style="width: 50%; vertical-align: top;">
+                                        <strong>ID Pesanan:</strong>
+                                        <span t-field="o.name"/>
+                                        <br/>
+                                        <strong>Pelanggan:</strong>
+                                        <span t-field="o.partner_id.name"/>
+                                        <t t-if="o.partner_id.x_no_whatsapp">
+                                            (<span t-field="o.partner_id.x_no_whatsapp"/>)
+                                        </t>
+                                        <br/>
+                                        <strong>Cabang:</strong>
+                                        <span t-field="o.warehouse_id.name"/>
+                                        <t t-if="o.warehouse_id.x_alamat">
+                                            <br/>
+                                            <small class="text-muted"><span t-field="o.warehouse_id.x_alamat"/></small>
+                                        </t>
+                                        <br/>
+                                        <strong>Tipe Pesanan:</strong>
+                                        <span t-field="o.x_tipe"/>
+                                    </td>
+                                    <td style="width: 50%; vertical-align: top;">
+                                        <strong>Waktu Diterima:</strong>
+                                        <span t-field="o.x_waktu_diterima"/>
+                                        <br/>
+                                        <strong>Tahap:</strong>
+                                        <span t-field="o.x_tahap"/>
+                                        <br/>
+                                        <strong>Status Pembayaran:</strong>
+                                        <span t-field="o.x_status_bayar"/>
+                                        <br/>
+                                        <strong>Perkiraan Selesai:</strong>
+                                        <t t-if="o.x_perkiraan_selesai">
+                                            <span t-field="o.x_perkiraan_selesai"/>
+                                        </t>
+                                        <t t-else="">
+                                            <span>-</span>
+                                        </t>
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+
+                        <table class="table table-sm table-bordered">
                             <thead>
                                 <tr>
                                     <th>Layanan</th>
                                     <th class="text-end">Kuantitas</th>
-                                    <th class="text-end">Harga</th>
+                                    <th class="text-end">Harga Satuan</th>
                                     <th class="text-end">Subtotal</th>
                                 </tr>
                             </thead>
                             <tbody>
-                                <tr t-foreach="o.order_line" t-as="line">
-                                    <td><span t-field="line.name"/></td>
-                                    <td class="text-end"><span t-field="line.product_uom_qty"/></td>
-                                    <td class="text-end"><span t-field="line.price_unit"/></td>
-                                    <td class="text-end"><span t-field="line.price_subtotal"/></td>
-                                </tr>
+                                <t t-foreach="o.order_line" t-as="line">
+                                    <tr t-if="not line.display_type">
+                                        <td><span t-field="line.name"/></td>
+                                        <td class="text-end">
+                                            <span t-field="line.product_uom_qty"/>
+                                            <t t-esc="line._get_satuan_label()"/>
+                                        </td>
+                                        <td class="text-end">
+                                            <span t-field="line.price_unit"
+                                                  t-options="{'widget': 'monetary', 'display_currency': o.currency_id}"/>
+                                        </td>
+                                        <td class="text-end">
+                                            <span t-field="line.price_subtotal"
+                                                  t-options="{'widget': 'monetary', 'display_currency': o.currency_id}"/>
+                                        </td>
+                                    </tr>
+                                </t>
                             </tbody>
                         </table>
-                        <div class="text-end">
-                            <strong>Total tagihan:</strong>
-                            <span t-field="o.amount_total"/>
+
+                        <div class="text-end mt-2 mb-3">
+                            <strong>Total Tagihan: </strong>
+                            <span t-field="o.amount_total"
+                                  t-options="{'widget': 'monetary', 'display_currency': o.currency_id}"/>
                         </div>
-                        <p t-if="o.x_perkiraan_selesai" class="mt-3">
-                            Perkiraan selesai:
-                            <span t-field="o.x_perkiraan_selesai"/>
-                        </p>
+
+                        <div t-if="o.x_url_portal" class="p-2 border rounded bg-light mt-3">
+                            <strong>Tautan Portal Status Pesanan:</strong>
+                            <br/>
+                            <span style="word-break: break-all;" t-esc="o.x_url_portal"/>
+                        </div>
                     </div>
                 </t>
             </t>
         </t>
     </template>
 
+    <record id="view_cloudlaundry_unpaid_orders_tree" model="ir.ui.view">
+        <field name="name">cloudlaundry.sale.order.unpaid.tree</field>
+        <field name="model">sale.order</field>
+        <field name="arch" type="xml">
+            <tree string="Daftar Pesanan Belum Dibayar" default_order="date_order desc">
+                <field name="name" string="ID Pesanan"/>
+                <field name="x_waktu_diterima"/>
+                <field name="partner_id" string="Pelanggan"/>
+                <field name="warehouse_id" string="Cabang"/>
+                <field name="currency_id" column_invisible="1"/>
+                <field name="amount_total" string="Total Tagihan" sum="Total"/>
+                <field name="x_lama_tunggakan"/>
+            </tree>
+        </field>
+    </record>
+
     <record id="action_cloudlaundry_unpaid_orders" model="ir.actions.act_window">
         <field name="name">Daftar Pesanan Belum Dibayar</field>
         <field name="res_model">sale.order</field>
         <field name="view_mode">tree,form</field>
-        <field name="view_id" ref="view_cloudlaundry_order_tree"/>
+        <field name="view_id" ref="view_cloudlaundry_unpaid_orders_tree"/>
         <field name="search_view_id" ref="view_cloudlaundry_order_search"/>
         <field name="domain">[('x_status_bayar', '=', 'belum_lunas')]</field>
     </record>

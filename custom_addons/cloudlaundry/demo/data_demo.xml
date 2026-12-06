@@ -2,39 +2,39 @@
 <odoo>
     <data noupdate="1">
         <!-- Cabang -->
-        <record id="cabang_jakarta" model="stock.warehouse">
-            <field name="name">CloudLaundry Jakarta</field>
-            <field name="code">JKT</field>
+        <record id="cabang_ciumbuleuit" model="stock.warehouse">
+            <field name="name">CloudLaundry Ciumbuleuit</field>
+            <field name="code">CBL</field>
             <field name="company_id" ref="base.main_company"/>
-            <field name="x_alamat">Jl. Melati No. 10, Jakarta</field>
+            <field name="x_alamat">Jl. Ciumbuleuit, Bandung</field>
             <field name="x_ukuran">120 m2</field>
         </record>
-        <record id="cabang_bandung" model="stock.warehouse">
-            <field name="name">CloudLaundry Bandung</field>
-            <field name="code">BDG</field>
+        <record id="cabang_cihampelas" model="stock.warehouse">
+            <field name="name">CloudLaundry Cihampelas</field>
+            <field name="code">CHP</field>
             <field name="company_id" ref="base.main_company"/>
-            <field name="x_alamat">Jl. Cihampelas No. 21, Bandung</field>
+            <field name="x_alamat">Jl. Cihampelas, Bandung</field>
             <field name="x_ukuran">95 m2</field>
         </record>
-        <record id="cabang_surabaya" model="stock.warehouse">
-            <field name="name">CloudLaundry Surabaya</field>
-            <field name="code">SBY</field>
+        <record id="cabang_dipatiukur" model="stock.warehouse">
+            <field name="name">CloudLaundry Dipatiukur</field>
+            <field name="code">DPU</field>
             <field name="company_id" ref="base.main_company"/>
-            <field name="x_alamat">Jl. Diponegoro No. 18, Surabaya</field>
+            <field name="x_alamat">Jl. Dipati Ukur No.68B, Lebakgede, Coblong, Bandung</field>
             <field name="x_ukuran">110 m2</field>
         </record>
-        <record id="cabang_denpasar" model="stock.warehouse">
-            <field name="name">CloudLaundry Denpasar</field>
-            <field name="code">DPS</field>
+        <record id="cabang_sariasih" model="stock.warehouse">
+            <field name="name">CloudLaundry Sariasih</field>
+            <field name="code">SRA</field>
             <field name="company_id" ref="base.main_company"/>
-            <field name="x_alamat">Jl. Teuku Umar No. 7, Denpasar</field>
+            <field name="x_alamat">Jl. Sariasih, Bandung</field>
             <field name="x_ukuran">85 m2</field>
         </record>
-        <record id="cabang_medan" model="stock.warehouse">
-            <field name="name">CloudLaundry Medan</field>
-            <field name="code">MDN</field>
+        <record id="cabang_maranatha" model="stock.warehouse">
+            <field name="name">CloudLaundry Maranatha</field>
+            <field name="code">MRN</field>
             <field name="company_id" ref="base.main_company"/>
-            <field name="x_alamat">Jl. Gatot Subroto No. 32, Medan</field>
+            <field name="x_alamat">Jl. Surya Sumantri (sekitar Univ. Maranatha), Bandung</field>
             <field name="x_ukuran">100 m2</field>
         </record>
 
@@ -43,7 +43,7 @@
             <field name="name">Andi Pratama</field>
             <field name="customer_rank">1</field>
             <field name="x_no_whatsapp">081200000001</field>
-            <field name="x_alamat_jemput">Jl. Kenanga No. 5, Jakarta</field>
+            <field name="x_alamat_jemput">Jl. Kenanga No. 5, Bandung</field>
             <field name="phone">081200000001</field>
             <field name="email">andi@example.com</field>
         </record>
@@ -59,7 +59,7 @@
             <field name="name">Citra Maharani</field>
             <field name="customer_rank">1</field>
             <field name="x_no_whatsapp">081200000003</field>
-            <field name="x_alamat_jemput">Jl. Pucang No. 8, Surabaya</field>
+            <field name="x_alamat_jemput">Jl. Tubagus Ismail No. 8, Bandung</field>
             <field name="phone">081200000003</field>
             <field name="email">citra@example.com</field>
         </record>
@@ -67,7 +67,7 @@
             <field name="name">Dewa Saputra</field>
             <field name="customer_rank">1</field>
             <field name="x_no_whatsapp">081200000004</field>
-            <field name="x_alamat_jemput">Jl. Sunset Road No. 12, Denpasar</field>
+            <field name="x_alamat_jemput">Jl. Dago No. 12, Bandung</field>
             <field name="phone">081200000004</field>
             <field name="email">dewa@example.com</field>
         </record>
@@ -75,7 +75,7 @@
             <field name="name">Eka Wulandari</field>
             <field name="customer_rank">1</field>
             <field name="x_no_whatsapp">081200000005</field>
-            <field name="x_alamat_jemput">Jl. Setia Budi No. 20, Medan</field>
+            <field name="x_alamat_jemput">Jl. Setiabudi No. 20, Bandung</field>
             <field name="phone">081200000005</field>
             <field name="email">eka@example.com</field>
         </record>
@@ -90,6 +90,7 @@
             <field name="x_jenis_layanan">reguler</field>
             <field name="x_satuan_harga">kg</field>
             <field name="x_durasi_jam">48</field>
+            <field name="taxes_id" eval="[(5, 0, 0)]"/>
         </record>
         <record id="layanan_express_kg" model="product.template">
             <field name="name">Cuci Express per Kg</field>
@@ -100,6 +101,7 @@
             <field name="x_jenis_layanan">express</field>
             <field name="x_satuan_harga">kg</field>
             <field name="x_durasi_jam">24</field>
+            <field name="taxes_id" eval="[(5, 0, 0)]"/>
         </record>
         <record id="layanan_kilat_kg" model="product.template">
             <field name="name">Cuci Kilat per Kg</field>
@@ -110,6 +112,7 @@
             <field name="x_jenis_layanan">kilat</field>
             <field name="x_satuan_harga">kg</field>
             <field name="x_durasi_jam">6</field>
+            <field name="taxes_id" eval="[(5, 0, 0)]"/>
         </record>
         <record id="layanan_setrika_pcs" model="product.template">
             <field name="name">Setrika per Pcs</field>
@@ -120,6 +123,7 @@
             <field name="x_jenis_layanan">satuan</field>
             <field name="x_satuan_harga">pcs</field>
             <field name="x_durasi_jam">24</field>
+            <field name="taxes_id" eval="[(5, 0, 0)]"/>
         </record>
         <record id="layanan_langganan" model="product.template">
             <field name="name">Paket Langganan Bulanan</field>
@@ -130,6 +134,7 @@
             <field name="x_jenis_layanan">langganan</field>
             <field name="x_satuan_harga">pcs</field>
             <field name="x_durasi_jam">720</field>
+            <field name="taxes_id" eval="[(5, 0, 0)]"/>
         </record>
 
         <!-- Bahan -->
@@ -203,70 +208,183 @@
         <record id="karyawan_01" model="hr.employee">
             <field name="name">Fajar Nugraha</field>
             <field name="company_id" ref="base.main_company"/>
-            <field name="x_id_cabang" ref="cabang_jakarta"/>
+            <field name="x_id_cabang" ref="cabang_ciumbuleuit"/>
         </record>
         <record id="karyawan_02" model="hr.employee">
             <field name="name">Gita Permata</field>
             <field name="company_id" ref="base.main_company"/>
-            <field name="x_id_cabang" ref="cabang_bandung"/>
+            <field name="x_id_cabang" ref="cabang_cihampelas"/>
         </record>
         <record id="karyawan_03" model="hr.employee">
             <field name="name">Hadi Kurniawan</field>
             <field name="company_id" ref="base.main_company"/>
-            <field name="x_id_cabang" ref="cabang_surabaya"/>
+            <field name="x_id_cabang" ref="cabang_dipatiukur"/>
         </record>
         <record id="karyawan_04" model="hr.employee">
             <field name="name">Intan Sari</field>
             <field name="company_id" ref="base.main_company"/>
-            <field name="x_id_cabang" ref="cabang_denpasar"/>
+            <field name="x_id_cabang" ref="cabang_sariasih"/>
         </record>
         <record id="karyawan_05" model="hr.employee">
             <field name="name">Joko Santoso</field>
             <field name="company_id" ref="base.main_company"/>
-            <field name="x_id_cabang" ref="cabang_medan"/>
+            <field name="x_id_cabang" ref="cabang_maranatha"/>
+        </record>
+        <record id="karyawan_06" model="hr.employee">
+            <field name="name">Kusuma Wardhana</field>
+            <field name="company_id" ref="base.main_company"/>
+        </record>
+        <record id="karyawan_07" model="hr.employee">
+            <field name="name">Lestari Handayani</field>
+            <field name="company_id" ref="base.main_company"/>
+        </record>
+        <record id="karyawan_08" model="hr.employee">
+            <field name="name">Maya Anggraini</field>
+            <field name="company_id" ref="base.main_company"/>
+        </record>
+        <record id="karyawan_09" model="hr.employee">
+            <field name="name">Nanda Prasetyo</field>
+            <field name="company_id" ref="base.main_company"/>
+        </record>
+        <record id="karyawan_10" model="hr.employee">
+            <field name="name">Okta Fitriani</field>
+            <field name="company_id" ref="base.main_company"/>
+            <field name="x_id_cabang" ref="cabang_dipatiukur"/>
+        </record>
+        <record id="karyawan_11" model="hr.employee">
+            <field name="name">Putra Ramadhan</field>
+            <field name="company_id" ref="base.main_company"/>
+        </record>
+        <!-- Staf tambahan cabang pilot, tanpa akun. Dipakai sebagai PIC penugasan. -->
+        <record id="karyawan_12" model="hr.employee">
+            <field name="name">Rudi Hartono</field>
+            <field name="company_id" ref="base.main_company"/>
+            <field name="x_id_cabang" ref="cabang_dipatiukur"/>
+        </record>
+        <record id="karyawan_13" model="hr.employee">
+            <field name="name">Sinta Wulandari</field>
+            <field name="company_id" ref="base.main_company"/>
+            <field name="x_id_cabang" ref="cabang_dipatiukur"/>
         </record>
 
-        <!-- Akun contoh nonaktif agar tidak membuat kredensial login bawaan -->
+        <!-- Akun demo aktif untuk sembilan peran. Password seragam: cloudlaundry123 -->
         <record id="akun_01" model="res.users">
             <field name="name">Fajar Nugraha</field>
             <field name="login">fajar.cloudlaundry@example.com</field>
             <field name="email">fajar.cloudlaundry@example.com</field>
-            <field name="active" eval="False"/>
+            <field name="active" eval="True"/>
+            <field name="password">cloudlaundry123</field>
             <field name="x_id_karyawan" ref="karyawan_01"/>
             <field name="x_peran">kepala_store</field>
+            <field name="groups_id" eval="[(6, 0, [ref('base.group_user'), ref('cloudlaundry.group_cloudlaundry_kepala_store')])]"/>
         </record>
         <record id="akun_02" model="res.users">
             <field name="name">Gita Permata</field>
             <field name="login">gita.cloudlaundry@example.com</field>
             <field name="email">gita.cloudlaundry@example.com</field>
-            <field name="active" eval="False"/>
+            <field name="active" eval="True"/>
+            <field name="password">cloudlaundry123</field>
             <field name="x_id_karyawan" ref="karyawan_02"/>
             <field name="x_peran">staf_operasional</field>
+            <field name="groups_id" eval="[(6, 0, [ref('base.group_user'), ref('cloudlaundry.group_cloudlaundry_staf_operasional')])]"/>
         </record>
         <record id="akun_03" model="res.users">
             <field name="name">Hadi Kurniawan</field>
             <field name="login">hadi.cloudlaundry@example.com</field>
             <field name="email">hadi.cloudlaundry@example.com</field>
-            <field name="active" eval="False"/>
+            <field name="active" eval="True"/>
+            <field name="password">cloudlaundry123</field>
             <field name="x_id_karyawan" ref="karyawan_03"/>
             <field name="x_peran">staf_operasional</field>
+            <field name="groups_id" eval="[(6, 0, [ref('base.group_user'), ref('cloudlaundry.group_cloudlaundry_staf_operasional')])]"/>
         </record>
         <record id="akun_04" model="res.users">
             <field name="name">Intan Sari</field>
             <field name="login">intan.cloudlaundry@example.com</field>
             <field name="email">intan.cloudlaundry@example.com</field>
-            <field name="active" eval="False"/>
+            <field name="active" eval="True"/>
+            <field name="password">cloudlaundry123</field>
             <field name="x_id_karyawan" ref="karyawan_04"/>
             <field name="x_peran">kurir</field>
+            <field name="groups_id" eval="[(6, 0, [ref('base.group_user'), ref('cloudlaundry.group_cloudlaundry_kurir')])]"/>
         </record>
         <record id="akun_05" model="res.users">
             <field name="name">Joko Santoso</field>
             <field name="login">joko.cloudlaundry@example.com</field>
             <field name="email">joko.cloudlaundry@example.com</field>
-            <field name="active" eval="False"/>
+            <field name="active" eval="True"/>
+            <field name="password">cloudlaundry123</field>
             <field name="x_id_karyawan" ref="karyawan_05"/>
             <field name="x_peran">kurir</field>
+            <field name="groups_id" eval="[(6, 0, [ref('base.group_user'), ref('cloudlaundry.group_cloudlaundry_kurir')])]"/>
         </record>
+        <record id="akun_06" model="res.users">
+            <field name="name">Kusuma Wardhana</field>
+            <field name="login">kusuma.cloudlaundry@example.com</field>
+            <field name="email">kusuma.cloudlaundry@example.com</field>
+            <field name="password">cloudlaundry123</field>
+            <field name="x_id_karyawan" ref="karyawan_06"/>
+            <field name="x_peran">owner</field>
+            <field name="groups_id" eval="[(6, 0, [ref('base.group_user'), ref('cloudlaundry.group_cloudlaundry_owner')])]"/>
+        </record>
+        <record id="akun_07" model="res.users">
+            <field name="name">Lestari Handayani</field>
+            <field name="login">lestari.cloudlaundry@example.com</field>
+            <field name="email">lestari.cloudlaundry@example.com</field>
+            <field name="password">cloudlaundry123</field>
+            <field name="x_id_karyawan" ref="karyawan_07"/>
+            <field name="x_peran">area_manager</field>
+            <field name="groups_id" eval="[(6, 0, [ref('base.group_user'), ref('cloudlaundry.group_cloudlaundry_area_manager')])]"/>
+        </record>
+        <record id="akun_08" model="res.users">
+            <field name="name">Maya Anggraini</field>
+            <field name="login">maya.cloudlaundry@example.com</field>
+            <field name="email">maya.cloudlaundry@example.com</field>
+            <field name="password">cloudlaundry123</field>
+            <field name="x_id_karyawan" ref="karyawan_08"/>
+            <field name="x_peran">hr</field>
+            <field name="groups_id" eval="[(6, 0, [ref('base.group_user'), ref('cloudlaundry.group_cloudlaundry_hr')])]"/>
+        </record>
+        <record id="akun_09" model="res.users">
+            <field name="name">Nanda Prasetyo</field>
+            <field name="login">nanda.cloudlaundry@example.com</field>
+            <field name="email">nanda.cloudlaundry@example.com</field>
+            <field name="password">cloudlaundry123</field>
+            <field name="x_id_karyawan" ref="karyawan_09"/>
+            <field name="x_peran">finance</field>
+            <field name="groups_id" eval="[(6, 0, [ref('base.group_user'), ref('cloudlaundry.group_cloudlaundry_finance')])]"/>
+        </record>
+        <record id="akun_10" model="res.users">
+            <field name="name">Okta Fitriani</field>
+            <field name="login">okta.cloudlaundry@example.com</field>
+            <field name="email">okta.cloudlaundry@example.com</field>
+            <field name="password">cloudlaundry123</field>
+            <field name="x_id_karyawan" ref="karyawan_10"/>
+            <field name="x_peran">admin</field>
+            <field name="groups_id" eval="[(6, 0, [ref('base.group_user'), ref('cloudlaundry.group_cloudlaundry_admin')])]"/>
+        </record>
+        <record id="akun_11" model="res.users">
+            <field name="name">Putra Ramadhan</field>
+            <field name="login">putra.cloudlaundry@example.com</field>
+            <field name="email">putra.cloudlaundry@example.com</field>
+            <field name="password">cloudlaundry123</field>
+            <field name="x_id_karyawan" ref="karyawan_11"/>
+            <field name="x_peran">administrator_sistem</field>
+            <field name="groups_id" eval="[(6, 0, [ref('base.group_user'), ref('cloudlaundry.group_cloudlaundry_admin_sistem')])]"/>
+        </record>
+
+        <!-- Tautkan karyawan ke akun (setelah akun dibuat). Dipakai record rule kehadiran: employee_id.user_id -->
+        <record id="karyawan_01" model="hr.employee"><field name="user_id" ref="akun_01"/></record>
+        <record id="karyawan_02" model="hr.employee"><field name="user_id" ref="akun_02"/></record>
+        <record id="karyawan_03" model="hr.employee"><field name="user_id" ref="akun_03"/></record>
+        <record id="karyawan_04" model="hr.employee"><field name="user_id" ref="akun_04"/></record>
+        <record id="karyawan_05" model="hr.employee"><field name="user_id" ref="akun_05"/></record>
+        <record id="karyawan_06" model="hr.employee"><field name="user_id" ref="akun_06"/></record>
+        <record id="karyawan_07" model="hr.employee"><field name="user_id" ref="akun_07"/></record>
+        <record id="karyawan_08" model="hr.employee"><field name="user_id" ref="akun_08"/></record>
+        <record id="karyawan_09" model="hr.employee"><field name="user_id" ref="akun_09"/></record>
+        <record id="karyawan_10" model="hr.employee"><field name="user_id" ref="akun_10"/></record>
+        <record id="karyawan_11" model="hr.employee"><field name="user_id" ref="akun_11"/></record>
 
         <!-- Supplier -->
         <record id="supplier_01" model="res.partner">
@@ -308,7 +426,7 @@
         <!-- Pesanan -->
         <record id="pesanan_01" model="sale.order">
             <field name="partner_id" ref="pelanggan_01"/>
-            <field name="warehouse_id" ref="cabang_jakarta"/>
+            <field name="warehouse_id" ref="cabang_ciumbuleuit"/>
             <field name="x_id_admin" ref="base.user_admin"/>
             <field name="x_tipe">pickup</field>
             <field name="x_tahap">dicuci</field>
@@ -319,7 +437,7 @@
         </record>
         <record id="pesanan_02" model="sale.order">
             <field name="partner_id" ref="pelanggan_02"/>
-            <field name="warehouse_id" ref="cabang_bandung"/>
+            <field name="warehouse_id" ref="cabang_cihampelas"/>
             <field name="x_id_admin" ref="base.user_admin"/>
             <field name="x_tipe">walk_in</field>
             <field name="x_tahap">dikeringkan</field>
@@ -330,7 +448,7 @@
         </record>
         <record id="pesanan_03" model="sale.order">
             <field name="partner_id" ref="pelanggan_03"/>
-            <field name="warehouse_id" ref="cabang_surabaya"/>
+            <field name="warehouse_id" ref="cabang_dipatiukur"/>
             <field name="x_id_admin" ref="base.user_admin"/>
             <field name="x_tipe">pickup</field>
             <field name="x_tahap">disetrika</field>
@@ -341,7 +459,7 @@
         </record>
         <record id="pesanan_04" model="sale.order">
             <field name="partner_id" ref="pelanggan_04"/>
-            <field name="warehouse_id" ref="cabang_denpasar"/>
+            <field name="warehouse_id" ref="cabang_sariasih"/>
             <field name="x_id_admin" ref="base.user_admin"/>
             <field name="x_tipe">walk_in</field>
             <field name="x_tahap">dikemas</field>
@@ -352,7 +470,7 @@
         </record>
         <record id="pesanan_05" model="sale.order">
             <field name="partner_id" ref="pelanggan_05"/>
-            <field name="warehouse_id" ref="cabang_medan"/>
+            <field name="warehouse_id" ref="cabang_maranatha"/>
             <field name="x_id_admin" ref="base.user_admin"/>
             <field name="x_tipe">pickup</field>
             <field name="x_tahap">siap_antar</field>
@@ -407,33 +525,119 @@
         <!-- Kehadiran -->
         <record id="kehadiran_01" model="hr.attendance">
             <field name="employee_id" ref="karyawan_01"/>
-            <field name="x_id_cabang" ref="cabang_jakarta"/>
-            <field name="check_in">2026-11-13 08:00:00</field>
-            <field name="check_out">2026-11-13 17:00:00</field>
+            <field name="x_id_cabang" ref="cabang_ciumbuleuit"/>
+            <field name="check_in">2026-11-13 01:00:00</field>
+            <field name="check_out">2026-11-13 10:00:00</field>
         </record>
         <record id="kehadiran_02" model="hr.attendance">
             <field name="employee_id" ref="karyawan_02"/>
-            <field name="x_id_cabang" ref="cabang_bandung"/>
-            <field name="check_in">2026-11-13 08:05:00</field>
-            <field name="check_out">2026-11-13 17:05:00</field>
+            <field name="x_id_cabang" ref="cabang_cihampelas"/>
+            <field name="check_in">2026-11-13 01:05:00</field>
+            <field name="check_out">2026-11-13 10:05:00</field>
         </record>
         <record id="kehadiran_03" model="hr.attendance">
             <field name="employee_id" ref="karyawan_03"/>
-            <field name="x_id_cabang" ref="cabang_surabaya"/>
-            <field name="check_in">2026-11-13 08:10:00</field>
-            <field name="check_out">2026-11-13 17:10:00</field>
+            <field name="x_id_cabang" ref="cabang_dipatiukur"/>
+            <field name="check_in">2026-11-13 01:10:00</field>
+            <field name="check_out">2026-11-13 10:10:00</field>
         </record>
         <record id="kehadiran_04" model="hr.attendance">
             <field name="employee_id" ref="karyawan_04"/>
-            <field name="x_id_cabang" ref="cabang_denpasar"/>
-            <field name="check_in">2026-11-13 08:15:00</field>
-            <field name="check_out">2026-11-13 17:15:00</field>
+            <field name="x_id_cabang" ref="cabang_sariasih"/>
+            <field name="check_in">2026-11-13 01:15:00</field>
+            <field name="check_out">2026-11-13 10:15:00</field>
         </record>
         <record id="kehadiran_05" model="hr.attendance">
             <field name="employee_id" ref="karyawan_05"/>
-            <field name="x_id_cabang" ref="cabang_medan"/>
-            <field name="check_in">2026-11-13 08:20:00</field>
-            <field name="check_out">2026-11-13 17:20:00</field>
+            <field name="x_id_cabang" ref="cabang_maranatha"/>
+            <field name="check_in">2026-11-13 01:20:00</field>
+            <field name="check_out">2026-11-13 10:20:00</field>
+        </record>
+        <!-- Riwayat kehadiran cabang pilot 16-18 November untuk rekap (FR-19).
+             Jam dalam UTC; jam masuk cabang 08:00 WIB = 01:00 UTC. Terlambat:
+             Hadi 16/11 (25 menit), Rudi 17/11 (5 menit), Sinta 17/11 (40 menit). -->
+        <record id="kehadiran_1611_03" model="hr.attendance">
+            <field name="employee_id" ref="karyawan_03"/>
+            <field name="x_id_cabang" ref="cabang_dipatiukur"/>
+            <field name="check_in">2026-11-16 01:25:00</field>
+            <field name="check_out">2026-11-16 10:05:00</field>
+        </record>
+        <record id="kehadiran_1611_10" model="hr.attendance">
+            <field name="employee_id" ref="karyawan_10"/>
+            <field name="x_id_cabang" ref="cabang_dipatiukur"/>
+            <field name="check_in">2026-11-16 00:50:00</field>
+            <field name="check_out">2026-11-16 10:00:00</field>
+        </record>
+        <record id="kehadiran_1611_12" model="hr.attendance">
+            <field name="employee_id" ref="karyawan_12"/>
+            <field name="x_id_cabang" ref="cabang_dipatiukur"/>
+            <field name="check_in">2026-11-16 00:55:00</field>
+            <field name="check_out">2026-11-16 10:00:00</field>
+        </record>
+        <record id="kehadiran_1611_13" model="hr.attendance">
+            <field name="employee_id" ref="karyawan_13"/>
+            <field name="x_id_cabang" ref="cabang_dipatiukur"/>
+            <field name="check_in">2026-11-16 01:00:00</field>
+            <field name="check_out">2026-11-16 10:02:00</field>
+        </record>
+        <record id="kehadiran_1711_03" model="hr.attendance">
+            <field name="employee_id" ref="karyawan_03"/>
+            <field name="x_id_cabang" ref="cabang_dipatiukur"/>
+            <field name="check_in">2026-11-17 00:58:00</field>
+            <field name="check_out">2026-11-17 10:00:00</field>
+        </record>
+        <record id="kehadiran_1711_10" model="hr.attendance">
+            <field name="employee_id" ref="karyawan_10"/>
+            <field name="x_id_cabang" ref="cabang_dipatiukur"/>
+            <field name="check_in">2026-11-17 00:52:00</field>
+            <field name="check_out">2026-11-17 10:01:00</field>
+        </record>
+        <record id="kehadiran_1711_12" model="hr.attendance">
+            <field name="employee_id" ref="karyawan_12"/>
+            <field name="x_id_cabang" ref="cabang_dipatiukur"/>
+            <field name="check_in">2026-11-17 01:05:00</field>
+            <field name="check_out">2026-11-17 10:10:00</field>
+        </record>
+        <record id="kehadiran_1711_13" model="hr.attendance">
+            <field name="employee_id" ref="karyawan_13"/>
+            <field name="x_id_cabang" ref="cabang_dipatiukur"/>
+            <field name="check_in">2026-11-17 01:40:00</field>
+            <field name="check_out">2026-11-17 10:30:00</field>
+        </record>
+        <record id="kehadiran_1811_03" model="hr.attendance">
+            <field name="employee_id" ref="karyawan_03"/>
+            <field name="x_id_cabang" ref="cabang_dipatiukur"/>
+            <field name="check_in">2026-11-18 00:57:00</field>
+            <field name="check_out">2026-11-18 10:00:00</field>
+        </record>
+        <record id="kehadiran_1811_10" model="hr.attendance">
+            <field name="employee_id" ref="karyawan_10"/>
+            <field name="x_id_cabang" ref="cabang_dipatiukur"/>
+            <field name="check_in">2026-11-18 00:50:00</field>
+            <field name="check_out">2026-11-18 09:58:00</field>
+        </record>
+        <record id="kehadiran_1811_12" model="hr.attendance">
+            <field name="employee_id" ref="karyawan_12"/>
+            <field name="x_id_cabang" ref="cabang_dipatiukur"/>
+            <field name="check_in">2026-11-18 00:59:00</field>
+            <field name="check_out">2026-11-18 10:00:00</field>
+        </record>
+        <record id="kehadiran_1811_13" model="hr.attendance">
+            <field name="employee_id" ref="karyawan_13"/>
+            <field name="x_id_cabang" ref="cabang_dipatiukur"/>
+            <field name="check_in">2026-11-18 00:56:00</field>
+            <field name="check_out">2026-11-18 10:00:00</field>
+        </record>
+        <!-- Kehadiran hari ini (tanggal saat modul dipasang/di-upgrade), belum
+             check-out. Hanya untuk karyawan tanpa akun agar tidak bentrok dengan
+             check-in sungguhan. Jam dalam UTC: 00:55 = 07:55 WIB, 01:20 = 08:20 WIB. -->
+        <record id="kehadiran_hari_ini_01" model="hr.attendance">
+            <field name="employee_id" ref="karyawan_12"/>
+            <field name="check_in" eval="time.strftime('%Y-%m-%d 00:55:00')"/>
+        </record>
+        <record id="kehadiran_hari_ini_02" model="hr.attendance">
+            <field name="employee_id" ref="karyawan_13"/>
+            <field name="check_in" eval="time.strftime('%Y-%m-%d 01:20:00')"/>
         </record>
 
         <!-- Proyek operasional dan tugas -->
@@ -445,7 +649,7 @@
             <field name="name">Cuci pesanan CL001</field>
             <field name="project_id" ref="project_operasional"/>
             <field name="x_jenis_cloudlaundry">operasional</field>
-            <field name="x_id_cabang" ref="cabang_jakarta"/>
+            <field name="x_id_cabang" ref="cabang_ciumbuleuit"/>
             <field name="x_id_pic" ref="karyawan_01"/>
             <field name="x_id_pesanan" ref="pesanan_01"/>
             <field name="x_tanggal">2026-11-13</field>
@@ -458,7 +662,7 @@
             <field name="name">Pengeringan pesanan CL002</field>
             <field name="project_id" ref="project_operasional"/>
             <field name="x_jenis_cloudlaundry">operasional</field>
-            <field name="x_id_cabang" ref="cabang_bandung"/>
+            <field name="x_id_cabang" ref="cabang_cihampelas"/>
             <field name="x_id_pic" ref="karyawan_02"/>
             <field name="x_id_pesanan" ref="pesanan_02"/>
             <field name="x_tanggal">2026-11-13</field>
@@ -471,7 +675,7 @@
             <field name="name">Setrika pesanan CL003</field>
             <field name="project_id" ref="project_operasional"/>
             <field name="x_jenis_cloudlaundry">operasional</field>
-            <field name="x_id_cabang" ref="cabang_surabaya"/>
+            <field name="x_id_cabang" ref="cabang_dipatiukur"/>
             <field name="x_id_pic" ref="karyawan_03"/>
             <field name="x_id_pesanan" ref="pesanan_03"/>
             <field name="x_tanggal">2026-11-13</field>
@@ -484,7 +688,7 @@
             <field name="name">Kemas pesanan CL004</field>
             <field name="project_id" ref="project_operasional"/>
             <field name="x_jenis_cloudlaundry">operasional</field>
-            <field name="x_id_cabang" ref="cabang_denpasar"/>
+            <field name="x_id_cabang" ref="cabang_sariasih"/>
             <field name="x_id_pic" ref="karyawan_04"/>
             <field name="x_id_pesanan" ref="pesanan_04"/>
             <field name="x_tanggal">2026-11-13</field>
@@ -497,7 +701,7 @@
             <field name="name">Cuci pesanan CL005</field>
             <field name="project_id" ref="project_operasional"/>
             <field name="x_jenis_cloudlaundry">operasional</field>
-            <field name="x_id_cabang" ref="cabang_medan"/>
+            <field name="x_id_cabang" ref="cabang_maranatha"/>
             <field name="x_id_pic" ref="karyawan_05"/>
             <field name="x_id_pesanan" ref="pesanan_05"/>
             <field name="x_tanggal">2026-11-13</field>
@@ -506,81 +710,124 @@
             <field name="x_jadwal_mulai">2026-11-13 14:00:00</field>
             <field name="x_jadwal_selesai">2026-11-13 16:00:00</field>
         </record>
+        <!-- Papan hari ini di cabang pilot. PIC harus staf yang check-in hari ini
+             (Rudi dan Sinta). tugas_06 dan tugas_07 sengaja dibuat untuk pesanan
+             dan tahap yang sama dengan PIC berbeda (contoh Dobel). tugas_06
+             dijadwalkan selesai 10:00 WIB (contoh Tertunda setelah jam itu). -->
+        <record id="tugas_06" model="project.task">
+            <field name="name">Setrika pesanan CL003</field>
+            <field name="project_id" ref="project_operasional"/>
+            <field name="x_jenis_cloudlaundry">operasional</field>
+            <field name="x_id_cabang" ref="cabang_dipatiukur"/>
+            <field name="x_id_pic" ref="karyawan_12"/>
+            <field name="x_id_pesanan" ref="pesanan_03"/>
+            <field name="x_tanggal" eval="time.strftime('%Y-%m-%d')"/>
+            <field name="x_tahap">setrika</field>
+            <field name="x_status">dikerjakan</field>
+            <field name="x_jadwal_mulai" eval="time.strftime('%Y-%m-%d 02:00:00')"/>
+            <field name="x_jadwal_selesai" eval="time.strftime('%Y-%m-%d 03:00:00')"/>
+        </record>
+        <record id="tugas_07" model="project.task">
+            <field name="name">Setrika pesanan CL003 (bagian 2)</field>
+            <field name="project_id" ref="project_operasional"/>
+            <field name="x_jenis_cloudlaundry">operasional</field>
+            <field name="x_id_cabang" ref="cabang_dipatiukur"/>
+            <field name="x_id_pic" ref="karyawan_13"/>
+            <field name="x_id_pesanan" ref="pesanan_03"/>
+            <field name="x_tanggal" eval="time.strftime('%Y-%m-%d')"/>
+            <field name="x_tahap">setrika</field>
+            <field name="x_status">belum_mulai</field>
+            <field name="x_jadwal_mulai" eval="time.strftime('%Y-%m-%d 03:00:00')"/>
+            <field name="x_jadwal_selesai" eval="time.strftime('%Y-%m-%d 04:00:00')"/>
+        </record>
+        <record id="tugas_08" model="project.task">
+            <field name="name">Kemas pesanan CL003</field>
+            <field name="project_id" ref="project_operasional"/>
+            <field name="x_jenis_cloudlaundry">operasional</field>
+            <field name="x_id_cabang" ref="cabang_dipatiukur"/>
+            <field name="x_id_pic" ref="karyawan_13"/>
+            <field name="x_id_pesanan" ref="pesanan_03"/>
+            <field name="x_tanggal" eval="time.strftime('%Y-%m-%d')"/>
+            <field name="x_tahap">kemas</field>
+            <field name="x_status">belum_mulai</field>
+            <field name="x_jadwal_mulai" eval="time.strftime('%Y-%m-%d 07:00:00')"/>
+            <field name="x_jadwal_selesai" eval="time.strftime('%Y-%m-%d 08:00:00')"/>
+        </record>
 
         <!-- Kasus komplain -->
         <record id="komplain_01" model="project.task">
             <field name="name">KMP-2026-001</field>
-            <field name="project_id" ref="project_operasional"/>
+            <field name="project_id" ref="project_komplain"/>
             <field name="description">Noda pada kemeja belum hilang setelah pencucian.</field>
             <field name="x_jenis_cloudlaundry">komplain</field>
-            <field name="x_id_cabang" ref="cabang_jakarta"/>
+            <field name="x_id_cabang" ref="cabang_ciumbuleuit"/>
             <field name="x_id_pesanan" ref="pesanan_01"/>
             <field name="x_id_pic_komplain" ref="karyawan_01"/>
             <field name="x_id_pencatat" ref="base.user_admin"/>
             <field name="x_status_komplain">baru</field>
-            <field name="x_waktu_dicatat">2026-11-13 09:00:00</field>
-            <field name="x_tenggat_tanggapan">2026-11-13 12:00:00</field>
-            <field name="x_tenggat_selesai">2026-11-14 09:00:00</field>
+            <field name="x_waktu_dicatat" eval="(DateTime.now() - timedelta(hours=2)).strftime('%Y-%m-%d %H:%M:%S')"/>
+            <field name="x_tenggat_tanggapan" eval="(DateTime.now() - timedelta(hours=2) + timedelta(hours=24)).strftime('%Y-%m-%d %H:%M:%S')"/>
+            <field name="x_tenggat_selesai" eval="(DateTime.now() - timedelta(hours=2) + timedelta(hours=72)).strftime('%Y-%m-%d %H:%M:%S')"/>
             <field name="x_terlambat" eval="False"/>
         </record>
         <record id="komplain_02" model="project.task">
             <field name="name">KMP-2026-002</field>
-            <field name="project_id" ref="project_operasional"/>
+            <field name="project_id" ref="project_komplain"/>
             <field name="description">Pelanggan menerima jumlah pakaian kurang satu potong.</field>
             <field name="x_jenis_cloudlaundry">komplain</field>
-            <field name="x_id_cabang" ref="cabang_bandung"/>
+            <field name="x_id_cabang" ref="cabang_cihampelas"/>
             <field name="x_id_pesanan" ref="pesanan_02"/>
             <field name="x_id_pic_komplain" ref="karyawan_02"/>
             <field name="x_id_pencatat" ref="base.user_admin"/>
             <field name="x_status_komplain">ditanggapi</field>
-            <field name="x_waktu_dicatat">2026-11-13 09:30:00</field>
-            <field name="x_tenggat_tanggapan">2026-11-13 12:30:00</field>
-            <field name="x_tenggat_selesai">2026-11-14 09:30:00</field>
+            <field name="x_waktu_dicatat" eval="(DateTime.now() - timedelta(hours=10)).strftime('%Y-%m-%d %H:%M:%S')"/>
+            <field name="x_tenggat_tanggapan" eval="(DateTime.now() - timedelta(hours=10) + timedelta(hours=24)).strftime('%Y-%m-%d %H:%M:%S')"/>
+            <field name="x_tenggat_selesai" eval="(DateTime.now() - timedelta(hours=10) + timedelta(hours=72)).strftime('%Y-%m-%d %H:%M:%S')"/>
             <field name="x_terlambat" eval="False"/>
         </record>
         <record id="komplain_03" model="project.task">
             <field name="name">KMP-2026-003</field>
-            <field name="project_id" ref="project_operasional"/>
+            <field name="project_id" ref="project_komplain"/>
             <field name="description">Pelanggan meminta pencucian ulang karena aroma pewangi kurang kuat.</field>
             <field name="x_jenis_cloudlaundry">komplain</field>
-            <field name="x_id_cabang" ref="cabang_surabaya"/>
+            <field name="x_id_cabang" ref="cabang_dipatiukur"/>
             <field name="x_id_pesanan" ref="pesanan_03"/>
             <field name="x_id_pic_komplain" ref="karyawan_03"/>
             <field name="x_id_pencatat" ref="base.user_admin"/>
             <field name="x_status_komplain">dalam_penanganan</field>
-            <field name="x_waktu_dicatat">2026-11-13 10:00:00</field>
-            <field name="x_tenggat_tanggapan">2026-11-13 13:00:00</field>
-            <field name="x_tenggat_selesai">2026-11-14 10:00:00</field>
-            <field name="x_terlambat" eval="False"/>
+            <field name="x_waktu_dicatat" eval="(DateTime.now() - timedelta(hours=80)).strftime('%Y-%m-%d %H:%M:%S')"/>
+            <field name="x_tenggat_tanggapan" eval="(DateTime.now() - timedelta(hours=80) + timedelta(hours=24)).strftime('%Y-%m-%d %H:%M:%S')"/>
+            <field name="x_tenggat_selesai" eval="(DateTime.now() - timedelta(hours=80) + timedelta(hours=72)).strftime('%Y-%m-%d %H:%M:%S')"/>
+            <field name="x_terlambat" eval="True"/>
         </record>
         <record id="komplain_04" model="project.task">
             <field name="name">KMP-2026-004</field>
-            <field name="project_id" ref="project_operasional"/>
+            <field name="project_id" ref="project_komplain"/>
             <field name="description">Kemasan pesanan rusak saat pelanggan menerimanya.</field>
             <field name="x_jenis_cloudlaundry">komplain</field>
-            <field name="x_id_cabang" ref="cabang_denpasar"/>
+            <field name="x_id_cabang" ref="cabang_sariasih"/>
             <field name="x_id_pesanan" ref="pesanan_04"/>
             <field name="x_id_pic_komplain" ref="karyawan_04"/>
             <field name="x_id_pencatat" ref="base.user_admin"/>
             <field name="x_status_komplain">cuci_ulang</field>
-            <field name="x_waktu_dicatat">2026-11-13 10:30:00</field>
-            <field name="x_tenggat_tanggapan">2026-11-13 13:30:00</field>
-            <field name="x_tenggat_selesai">2026-11-14 10:30:00</field>
+            <field name="x_waktu_dicatat" eval="(DateTime.now() - timedelta(hours=20)).strftime('%Y-%m-%d %H:%M:%S')"/>
+            <field name="x_tenggat_tanggapan" eval="(DateTime.now() - timedelta(hours=20) + timedelta(hours=24)).strftime('%Y-%m-%d %H:%M:%S')"/>
+            <field name="x_tenggat_selesai" eval="(DateTime.now() - timedelta(hours=20) + timedelta(hours=72)).strftime('%Y-%m-%d %H:%M:%S')"/>
             <field name="x_terlambat" eval="False"/>
         </record>
         <record id="komplain_05" model="project.task">
             <field name="name">KMP-2026-005</field>
-            <field name="project_id" ref="project_operasional"/>
+            <field name="project_id" ref="project_komplain"/>
             <field name="description">Pelanggan meminta penyesuaian biaya layanan.</field>
             <field name="x_jenis_cloudlaundry">komplain</field>
-            <field name="x_id_cabang" ref="cabang_medan"/>
+            <field name="x_id_cabang" ref="cabang_maranatha"/>
             <field name="x_id_pesanan" ref="pesanan_05"/>
             <field name="x_id_pic_komplain" ref="karyawan_05"/>
             <field name="x_id_pencatat" ref="base.user_admin"/>
             <field name="x_status_komplain">selesai</field>
             <field name="x_waktu_dicatat">2026-11-13 11:00:00</field>
-            <field name="x_tenggat_tanggapan">2026-11-13 14:00:00</field>
-            <field name="x_tenggat_selesai">2026-11-14 11:00:00</field>
+            <field name="x_tenggat_tanggapan">2026-11-14 11:00:00</field>
+            <field name="x_tenggat_selesai">2026-11-16 11:00:00</field>
             <field name="x_hasil_penyelesaian">Biaya telah disesuaikan sesuai kesepakatan.</field>
             <field name="x_terlambat" eval="False"/>
         </record>
@@ -588,23 +835,23 @@
         <!-- Supplier dan pesanan pembelian -->
         <record id="po_01" model="purchase.order">
             <field name="partner_id" ref="supplier_01"/>
-            <field name="x_id_cabang" ref="cabang_jakarta"/>
+            <field name="x_id_cabang" ref="cabang_ciumbuleuit"/>
         </record>
         <record id="po_02" model="purchase.order">
             <field name="partner_id" ref="supplier_02"/>
-            <field name="x_id_cabang" ref="cabang_bandung"/>
+            <field name="x_id_cabang" ref="cabang_cihampelas"/>
         </record>
         <record id="po_03" model="purchase.order">
             <field name="partner_id" ref="supplier_03"/>
-            <field name="x_id_cabang" ref="cabang_surabaya"/>
+            <field name="x_id_cabang" ref="cabang_dipatiukur"/>
         </record>
         <record id="po_04" model="purchase.order">
             <field name="partner_id" ref="supplier_04"/>
-            <field name="x_id_cabang" ref="cabang_denpasar"/>
+            <field name="x_id_cabang" ref="cabang_sariasih"/>
         </record>
         <record id="po_05" model="purchase.order">
             <field name="partner_id" ref="supplier_05"/>
-            <field name="x_id_cabang" ref="cabang_medan"/>
+            <field name="x_id_cabang" ref="cabang_maranatha"/>
         </record>
         <record id="detail_pembelian_01" model="purchase.order.line">
             <field name="order_id" ref="po_01"/>
@@ -689,7 +936,7 @@
             <field name="x_id_pesanan" ref="pesanan_01"/>
             <field name="x_id_kurir" ref="karyawan_04"/>
             <field name="x_jenis">jemput</field>
-            <field name="x_alamat">Jl. Kenanga No. 5, Jakarta</field>
+            <field name="x_alamat">Jl. Kenanga No. 5, Bandung</field>
             <field name="x_jadwal">2026-11-13 08:00:00</field>
             <field name="x_status">dijemput</field>
             <field name="x_waktu_update">2026-11-13 08:15:00</field>
@@ -706,7 +953,7 @@
             <field name="x_id_pesanan" ref="pesanan_03"/>
             <field name="x_id_kurir" ref="karyawan_04"/>
             <field name="x_jenis">jemput</field>
-            <field name="x_alamat">Jl. Pucang No. 8, Surabaya</field>
+            <field name="x_alamat">Jl. Tubagus Ismail No. 8, Bandung</field>
             <field name="x_jadwal">2026-11-13 10:00:00</field>
             <field name="x_status">dalam_perjalanan</field>
             <field name="x_waktu_update">2026-11-13 10:20:00</field>
@@ -715,7 +962,7 @@
             <field name="x_id_pesanan" ref="pesanan_04"/>
             <field name="x_id_kurir" ref="karyawan_05"/>
             <field name="x_jenis">antar</field>
-            <field name="x_alamat">Jl. Sunset Road No. 12, Denpasar</field>
+            <field name="x_alamat">Jl. Dago No. 12, Bandung</field>
             <field name="x_jadwal">2026-11-14 11:00:00</field>
             <field name="x_status">dijadwalkan</field>
         </record>
@@ -723,7 +970,7 @@
             <field name="x_id_pesanan" ref="pesanan_05"/>
             <field name="x_id_kurir" ref="karyawan_04"/>
             <field name="x_jenis">antar</field>
-            <field name="x_alamat">Jl. Setia Budi No. 20, Medan</field>
+            <field name="x_alamat">Jl. Setiabudi No. 20, Bandung</field>
             <field name="x_jadwal">2026-11-14 12:00:00</field>
             <field name="x_status">diterima</field>
             <field name="x_waktu_update">2026-11-14 13:00:00</field>
@@ -772,6 +1019,123 @@
             <field name="x_ref_gateway">DEMO-QRIS-005</field>
             <field name="x_status">berhasil</field>
             <field name="x_waktu">2026-11-13 12:30:00</field>
+        </record>
+
+        <!-- Data Oktober untuk tren Dasbor KPI (FR-20) dan rekap komplain (FR-15).
+             Jam dalam UTC. okt_01 dan okt_03 siap sebelum janji, okt_02 terlambat.
+             Antar okt_01 tepat waktu oleh kurir internal, antar okt_03 terlambat
+             oleh kurir pihak ketiga (tanpa kurir internal). -->
+        <record id="pesanan_okt_01" model="sale.order">
+            <field name="partner_id" ref="pelanggan_03"/>
+            <field name="warehouse_id" ref="cabang_dipatiukur"/>
+            <field name="x_id_admin" ref="base.user_admin"/>
+            <field name="x_tipe">pickup</field>
+            <field name="x_tahap">selesai</field>
+            <field name="x_status_bayar">lunas</field>
+            <field name="date_order">2026-10-12 02:00:00</field>
+            <field name="x_waktu_diterima">2026-10-12 02:00:00</field>
+            <field name="x_perkiraan_selesai">2026-10-15 02:00:00</field>
+            <field name="x_token_portal">cloudlaundry-demo-order-okt-01</field>
+        </record>
+        <record id="pesanan_okt_02" model="sale.order">
+            <field name="partner_id" ref="pelanggan_01"/>
+            <field name="warehouse_id" ref="cabang_ciumbuleuit"/>
+            <field name="x_id_admin" ref="base.user_admin"/>
+            <field name="x_tipe">walk_in</field>
+            <field name="x_tahap">selesai</field>
+            <field name="x_status_bayar">lunas</field>
+            <field name="date_order">2026-10-20 03:00:00</field>
+            <field name="x_waktu_diterima">2026-10-20 03:00:00</field>
+            <field name="x_perkiraan_selesai">2026-10-21 03:00:00</field>
+            <field name="x_token_portal">cloudlaundry-demo-order-okt-02</field>
+        </record>
+        <record id="pesanan_okt_03" model="sale.order">
+            <field name="partner_id" ref="pelanggan_02"/>
+            <field name="warehouse_id" ref="cabang_dipatiukur"/>
+            <field name="x_id_admin" ref="base.user_admin"/>
+            <field name="x_tipe">pickup</field>
+            <field name="x_tahap">selesai</field>
+            <field name="x_status_bayar">lunas</field>
+            <field name="date_order">2026-10-25 01:00:00</field>
+            <field name="x_waktu_diterima">2026-10-25 01:00:00</field>
+            <field name="x_perkiraan_selesai">2026-10-28 01:00:00</field>
+            <field name="x_token_portal">cloudlaundry-demo-order-okt-03</field>
+        </record>
+        <record id="detail_pesanan_okt_01" model="sale.order.line">
+            <field name="order_id" ref="pesanan_okt_01"/>
+            <field name="product_id" ref="layanan_cuci_kg_variant"/>
+            <field name="name">Cuci Reguler per Kg</field>
+            <field name="product_uom" ref="uom.product_uom_kgm"/>
+            <field name="product_uom_qty">5</field>
+            <field name="price_unit">7000</field>
+        </record>
+        <record id="detail_pesanan_okt_02" model="sale.order.line">
+            <field name="order_id" ref="pesanan_okt_02"/>
+            <field name="product_id" ref="layanan_express_kg_variant"/>
+            <field name="name">Cuci Express per Kg</field>
+            <field name="product_uom" ref="uom.product_uom_kgm"/>
+            <field name="product_uom_qty">3</field>
+            <field name="price_unit">12000</field>
+        </record>
+        <record id="detail_pesanan_okt_03" model="sale.order.line">
+            <field name="order_id" ref="pesanan_okt_03"/>
+            <field name="product_id" ref="layanan_cuci_kg_variant"/>
+            <field name="name">Cuci Reguler per Kg</field>
+            <field name="product_uom" ref="uom.product_uom_kgm"/>
+            <field name="product_uom_qty">6</field>
+            <field name="price_unit">7000</field>
+        </record>
+        <record id="riwayat_okt_01" model="cloudlaundry.riwayat_status">
+            <field name="x_id_pesanan" ref="pesanan_okt_01"/>
+            <field name="x_tahap">siap_antar</field>
+            <field name="x_id_karyawan" ref="karyawan_03"/>
+            <field name="x_waktu">2026-10-13 09:00:00</field>
+        </record>
+        <record id="riwayat_okt_02" model="cloudlaundry.riwayat_status">
+            <field name="x_id_pesanan" ref="pesanan_okt_02"/>
+            <field name="x_tahap">siap_antar</field>
+            <field name="x_id_karyawan" ref="karyawan_01"/>
+            <field name="x_waktu">2026-10-21 06:00:00</field>
+        </record>
+        <record id="riwayat_okt_03" model="cloudlaundry.riwayat_status">
+            <field name="x_id_pesanan" ref="pesanan_okt_03"/>
+            <field name="x_tahap">siap_antar</field>
+            <field name="x_id_karyawan" ref="karyawan_03"/>
+            <field name="x_waktu">2026-10-26 08:00:00</field>
+        </record>
+        <record id="pengantaran_okt_01" model="cloudlaundry.pengantaran">
+            <field name="x_id_pesanan" ref="pesanan_okt_01"/>
+            <field name="x_id_kurir" ref="karyawan_04"/>
+            <field name="x_jenis">antar</field>
+            <field name="x_alamat">Jl. Tubagus Ismail No. 8, Bandung</field>
+            <field name="x_jadwal">2026-10-15 03:00:00</field>
+            <field name="x_status">diterima</field>
+            <field name="x_waktu_update">2026-10-15 02:40:00</field>
+        </record>
+        <record id="pengantaran_okt_03" model="cloudlaundry.pengantaran">
+            <field name="x_id_pesanan" ref="pesanan_okt_03"/>
+            <field name="x_jenis">antar</field>
+            <field name="x_alamat">Jl. Sukajadi No. 14, Bandung</field>
+            <field name="x_jadwal">2026-10-28 04:00:00</field>
+            <field name="x_status">diterima</field>
+            <field name="x_waktu_update">2026-10-28 05:30:00</field>
+        </record>
+        <record id="komplain_okt_01" model="project.task">
+            <field name="name">KMP-2026-006</field>
+            <field name="project_id" ref="project_operasional"/>
+            <field name="description">Kemeja masih berbau apek, pelanggan meminta cuci ulang.</field>
+            <field name="x_jenis_cloudlaundry">komplain</field>
+            <field name="x_id_cabang" ref="cabang_ciumbuleuit"/>
+            <field name="x_id_pesanan" ref="pesanan_okt_02"/>
+            <field name="x_id_pic_komplain" ref="karyawan_01"/>
+            <field name="x_id_pencatat" ref="base.user_admin"/>
+            <field name="x_status_komplain">selesai</field>
+            <field name="x_pernah_cuci_ulang" eval="True"/>
+            <field name="x_waktu_dicatat">2026-10-22 02:00:00</field>
+            <field name="x_tenggat_tanggapan">2026-10-23 02:00:00</field>
+            <field name="x_tenggat_selesai">2026-10-25 02:00:00</field>
+            <field name="x_hasil_penyelesaian">Dicuci ulang dan diantar kembali.</field>
+            <field name="x_terlambat" eval="True"/>
         </record>
     </data>
 </odoo>
