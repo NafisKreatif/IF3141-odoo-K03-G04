@@ -27,6 +27,7 @@
         "views/master_data_import.xml",
         "views/menus.xml",
         "data/currency_rupiah.xml",
+        "data/pajak_layanan.xml",
         "data/project_komplain.xml",
         "data/sequence_komplain.xml",
         "data/cron_komplain.xml",
