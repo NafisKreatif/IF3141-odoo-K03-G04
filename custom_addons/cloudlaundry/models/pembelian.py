@@ -80,7 +80,7 @@ class PesananPembelian(models.Model):
             ("diterima", "Diterima"),
             ("batal", "Dibatalkan"),
         ],
-        string="Status",
+        string="Status Pembelian",
         compute="_compute_x_status_pembelian",
         store=True,
     )
@@ -330,4 +330,6 @@ class DetailPembelian(models.Model):
         ]
         if supplier:
             domain.append(("partner_id", "=", supplier.id))
-        return self.search(domain, order="date_order desc, id desc")
+        return self.search(domain).sorted(
+            key=lambda baris: (baris.order_id.date_order, baris.id), reverse=True
+        )
